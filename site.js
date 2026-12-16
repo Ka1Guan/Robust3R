@@ -1,8 +1,9 @@
 const presets = {
     store: { yaw: -0.52, pitch: 0.3, zoom: 0.7, x: 0, y: 0.105, pointSize: 2.7 },
     lounge: { yaw: -0.32, pitch: 0.35, zoom: 1.19, x: 0.02, y: 0.12, pointSize: 3.5 },
-    towers: { yaw: -0.37, pitch: 0.24, zoom: 1.5, x: -0.05, y: 0.06, pointSize: 2.6 },
-    facade: { yaw: 0.27, pitch: 0.22, zoom: 1.48, x: -0.04, y: 0.06, pointSize: 2.7 }
+    dome: { yaw: -0.42, pitch: 0.34, zoom: 0.86, x: 0, y: 0.06, pointSize: 2.9 },
+    desk: { yaw: -0.38, pitch: 0.34, zoom: 1.04, x: 0, y: 0.07, pointSize: 2.85 },
+    drive: { yaw: 0.62, pitch: 0.48, zoom: 1.01, x: 0, y: 0.08, pointSize: 3.35 }
 };
 
 const viewer = document.querySelector('.viewer');

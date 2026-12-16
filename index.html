@@ -11,9 +11,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
           rel="stylesheet" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="styles.css?v=3">
+    <link rel="stylesheet" href="styles.css?v=4">
     <script src="cloud.js?v=3" defer></script>
-    <script src="site.js?v=3" defer></script>
+    <script src="site.js?v=4" defer></script>
 </head>
 <body>
     <nav class="site-nav" aria-label="Project sections">
@@ -75,14 +75,17 @@
                 <button type="button" data-scene="lounge" aria-pressed="false" title="ScanNet scene0782_00">
                     <img src="assets/scenes/lounge-lq.webp" alt=""><span>Lounge<small>ScanNet</small></span>
                 </button>
-                <button type="button" data-scene="towers" aria-pressed="false" title="RealVSR 451">
-                    <img src="assets/scenes/towers-lq.webp" alt=""><span>Towers<small>RealVSR</small></span>
+                <button type="button" data-scene="dome" aria-pressed="false" title="MVSR4× 003">
+                    <img src="assets/scenes/dome-lq.webp" alt=""><span>Dome<small>MVSR4×</small></span>
                 </button>
-                <button type="button" data-scene="facade" aria-pressed="false" title="RealVSR 245">
-                    <img src="assets/scenes/facade-lq.webp" alt=""><span>Facade<small>RealVSR</small></span>
+                <button type="button" data-scene="desk" aria-pressed="false" title="TUM-dynamics freiburg3_sitting_halfsphere">
+                    <img src="assets/scenes/desk-lq.webp" alt=""><span>Desk<small>TUM<span class="split-name">-dynamics</span></small></span>
+                </button>
+                <button type="button" data-scene="drive" aria-pressed="false" title="KITTI 03_000000">
+                    <img src="assets/scenes/drive-lq.webp" alt=""><span>Drive<small>KITTI</small></span>
                 </button>
             </div>
-            <p class="hint">These examples show scenes where Robust3R recovers similar geometry from low-quality (LQ) and high-quality (HQ) inputs.<br>
+            <p class="hint">Compare Robust3R reconstructions from low-quality (LQ) and high-quality (HQ) inputs. Dome, Desk and Drive show foreground crops.<br>
                 Select a scene to replay both reconstructions. Drag either view to rotate, scroll or pinch to zoom, or scrub through the frames.</p>
         </section>
         <section class="teaser-section" id="overview">

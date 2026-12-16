@@ -389,7 +389,7 @@ figure { margin: 0; }
     cursor: pointer;
 }
 .scenes img {
-    width: 84px;
+    width: 41%;
     height: 64px;
     border-radius: 6px;
     object-fit: contain;
@@ -441,7 +441,8 @@ footer a { margin-inline: 10px; }
     .explorer { gap: 9px; }
     .scenes { gap: 5px; }
     .scenes button { font-size: 11px; padding: 3px; line-height: 1.2; justify-content: flex-start; }
-    .scenes small { display: none; }
+    .scenes small { font-size: 10px; }
+    .scenes .split-name { display: none; }
     .hint { font-size: 12px; }
     #message { width: max-content; max-width: 95%; }
     .metric-table th, .metric-table td { padding: 8px 4px; }
