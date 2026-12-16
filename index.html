@@ -1,77 +1,177 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Robust3R jointly restores degraded video and reconstructs camera motion and dense 3D geometry in one forward pass.">
-  <meta name="theme-color" content="#f5f3ef">
-  <meta property="og:title" content="Robust3R | Degradation-Robust Feed-Forward 3D Reconstruction">
-  <meta property="og:description" content="Joint video restoration and 3D reconstruction from degraded video.">
-  <meta property="og:image" content="assets/robustness-comparison.png">
-  <title>Robust3R | Degradation-Robust Feed-Forward 3D Reconstruction</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Robust3R: Degradation-Robust Feed-Forward 3D Reconstruction</title>
+    <meta name="description" content="Robust3R recovers camera motion, dense 3D geometry and restored video from degraded frames in a single forward pass.">
+    <meta property="og:title" content="Robust3R: Degradation-Robust Feed-Forward 3D Reconstruction">
+    <meta property="og:image" content="https://ka1guan.github.io/Robust3R/assets/teaser.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="site.js" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="shell header-inner">
-      <a class="brand" href="#top" aria-label="Robust3R home"><span class="brand-mark" aria-hidden="true">R<span>3</span></span>Robust3R</a>
-      <nav aria-label="Primary navigation">
-        <a href="#overview">Overview</a>
-        <a href="#method">Method</a>
-        <a href="#results">Results</a>
-        <a href="#release">Release</a>
-      </nav>
-    </div>
-  </header>
-
-  <main id="top">
-    <section class="hero shell" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-line"></span> JOINT RESTORATION &amp; RECONSTRUCTION</p>
-        <h1 id="hero-title">Recovering <em>structure</em> from imperfect video.</h1>
-        <p class="hero-description">Robust3R reconstructs camera motion and dense 3D geometry while restoring appearance from degraded video, together in a single forward pass.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="#method">Explore the method <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="#results">See qualitative results <span aria-hidden="true">↘</span></a>
+    <nav class="site-nav" aria-label="Project sections">
+        <div class="container nav-inner">
+            <a class="brand" href="#top">Robust3R</a>
+            <div class="nav-links">
+                <a href="#top" aria-current="true">Overview</a>
+                <a href="#abstract">Abstract</a>
+                <a href="#method">Method</a>
+                <a href="#results">Results</a>
+                <a href="#demo">Demo</a>
+            </div>
         </div>
-      </div>
-      <figure class="hero-visual">
-        <div class="hero-photo"><img src="assets/degraded-frame.jpg" alt="Example degraded video frame of an indoor scene" fetchpriority="high"></div>
-        <div class="hero-overlay"><span class="signal-dot" aria-hidden="true"></span> DEGRADED INPUT <span class="hero-arrow" aria-hidden="true">↗</span> 3D SCENE</div>
-        <div class="hero-scene"><img src="assets/robustness-comparison.png" alt="Qualitative comparison of existing-model and Robust3R 3D reconstructions on clean and degraded inputs"></div>
-        <figcaption>Geometry and appearance remain coherent across input qualities.</figcaption>
-      </figure>
-    </section>
+    </nav>
 
-    <section class="intro-band" id="overview" aria-labelledby="overview-title">
-      <div class="shell intro-layout">
-        <div><p class="section-label">01 / OVERVIEW</p><h2 id="overview-title">A shared view of<br><em>shape &amp; appearance.</em></h2></div>
-        <div class="intro-copy"><p>Real-world video can combine noise, blur, compression, and low-light corruption. These degradations disturb both the visual evidence used for reconstruction and the appearance of the recovered scene.</p><p>Robust3R couples a Pi3-based geometric backbone with video-restoration features. It predicts camera motion, dense scene geometry, and restored frames from degraded inputs, without ground-truth camera poses or depth during training.</p></div>
-      </div>
-    </section>
+    <header class="hero" id="top">
+        <div class="container">
+            <h1>Robust3R: <span>Degradation-Robust</span> <span>Feed-Forward</span> 3D Reconstruction</h1>
+            <div class="resource-row">
+                <a class="resource-link" href="https://github.com/Ka1Guan/Robust3R">GitHub</a>
+                <a class="resource-link" href="#demo">Interactive Demo</a>
+            </div>
+        </div>
+    </header>
 
-    <section class="section shell" id="method" aria-labelledby="method-title">
-      <div class="section-top"><div><p class="section-label">02 / METHOD</p><h2 id="method-title">Three stages, <em>one system.</em></h2></div><p class="section-aside">Clean-to-degraded distillation builds global geometry first, then surface detail, then appearance.</p></div>
-      <div class="pipeline" role="list">
-        <article class="stage" role="listitem"><span class="stage-number">01</span><div class="stage-symbol" aria-hidden="true">◎</div><p class="stage-tag">CAMERA CONSISTENCY</p><h3>Cross-Quality<br>Camera Distillation</h3><p>A clean-input teacher transfers camera representations and relative motion to the degraded-input geometry model.</p><span class="stage-short">CQCD</span></article>
-        <article class="stage" role="listitem"><span class="stage-number">02</span><div class="stage-symbol" aria-hidden="true">▧</div><p class="stage-tag">DENSE GEOMETRY</p><h3>Restoration-Guided<br>Depth Distillation</h3><p>Multi-level restoration features inform geometric decoding, while clean-teacher depth guides surface recovery.</p><span class="stage-short">RGDD</span></article>
-        <article class="stage" role="listitem"><span class="stage-number">03</span><div class="stage-symbol" aria-hidden="true">◉</div><p class="stage-tag">RESTORED APPEARANCE</p><h3>Geometry-Guided<br>Appearance Restoration</h3><p>Recovered geometry and its confidence guide restoration for appearance that stays consistent with the 3D scene.</p><span class="stage-short">GGAR</span></article>
-      </div>
-      <p class="pipeline-note">Geometry informs restoration. Restoration informs geometry.</p>
-    </section>
+    <main>
+        <section class="teaser-section" aria-label="Overview">
+            <div class="container">
+                <p class="teaser-tldr"><strong>TL;DR.</strong> Robust3R recovers camera motion, dense 3D geometry, and restored video from degraded frames in a single forward pass.</p>
+                <figure>
+                    <a class="media-frame" href="assets/teaser.png" aria-label="View the full-resolution overview">
+                        <img src="assets/teaser.png" width="2600" height="1272" fetchpriority="high"
+                             alt="Degraded frames enter a joint geometry and restoration model. The reconstructed room has coherent walls and its blue camera path follows the green reference trajectory.">
+                    </a>
+                    <figcaption class="caption"><strong>Overview.</strong> The door and walls fragment when Pi3 processes the degraded video directly. Restoring each frame before reconstruction still leaves errors in the camera path. Robust3R exchanges features between the two tasks to recover the room and the camera trajectory together.</figcaption>
+                </figure>
+            </div>
+        </section>
 
-    <section class="results-band" id="results" aria-labelledby="results-title">
-      <div class="shell"><div class="section-top"><div><p class="section-label">03 / RESULTS</p><h2 id="results-title">Built for <em>degraded scenes.</em></h2></div><p class="section-aside">Qualitative reconstructions from the Robust3R study.</p></div>
-        <figure class="result-figure"><img src="assets/robustness-comparison.png" alt="Clean and degraded input reconstructions from an existing model and Robust3R" loading="lazy"><figcaption>Reconstruction on high-quality (HQ) and low-quality (LQ) inputs. Columns compare an existing geometry model and Robust3R.</figcaption></figure>
-        <figure class="result-figure result-figure-wide"><img src="assets/reconstruction-comparison.png" alt="Side-by-side point cloud reconstructions from Pi3, VGGT, CUT3R, MapAnything, and Robust3R" loading="lazy"><figcaption>Qualitative 3D scene reconstruction across feed-forward geometry methods.</figcaption></figure>
-      </div>
-    </section>
+        <section class="band" id="abstract">
+            <div class="container">
+                <h2 class="section-heading">Abstract</h2>
+                <p class="abstract-copy">
+                    Noise, blur, and compression can obscure the features that 3D reconstruction models use to match views.
+                    Restoring the video first can introduce artifacts that the model interprets as scene structure.
+                    We propose <strong>Robust3R</strong>, a feed-forward model that lets geometry and video restoration guide each other.
+                    A frozen teacher processes clean frames and provides camera and depth supervision for the model that sees degraded frames.
+                    Features from the restoration network help recover fine surface details. The predicted geometry and its confidence then guide the restoration of appearance.
+                    Training requires paired clean and degraded videos but no ground-truth camera poses or depth.
+                    At inference, Robust3R takes only the degraded video and predicts camera poses, dense point maps, and restored frames.
+                </p>
+            </div>
+        </section>
 
-    <section class="release shell" id="release" aria-labelledby="release-title"><div><p class="section-label">04 / RELEASE</p><h2 id="release-title">More to <em>come.</em></h2></div><div class="release-copy"><p>The paper, model weights, inference instructions, evaluation code, and training code are planned for release. This page currently presents the method and qualitative results.</p><a class="button button-outline" href="https://github.com/Ka1Guan/Robust3R">Project repository <span aria-hidden="true">↗</span></a></div></section>
-  </main>
-  <footer class="footer"><div class="shell footer-inner"><span>Robust3R</span><span>Built upon Pi3 and SparkVSR.</span><a href="#top">Back to top ↑</a></div></footer>
+        <section id="method">
+            <div class="container">
+                <h2 class="section-heading">Method</h2>
+                <figure class="method-figure">
+                    <a class="media-frame" href="assets/method.png" aria-label="View the full-resolution method diagram">
+                        <img src="assets/method.png" width="2636" height="1192" loading="lazy"
+                             alt="Three training stages connect the geometry encoder, geometry decoder, and video restoration network. The inference path on the right takes a degraded video as its only input.">
+                    </a>
+                    <figcaption class="caption"><strong>Training and inference.</strong> We train lightweight adapters that connect Pi3 and SparkVSR. The colored paths show gradient flow during the three training stages. At inference, the model runs without the clean teacher.</figcaption>
+                </figure>
+                <div class="method-steps">
+                    <article class="method-step">
+                        <h3>Cross-Quality <span>Camera Distillation</span></h3>
+                        <p>CQCD aligns camera features and relative motion across clean and degraded views by adapting the geometry encoder.</p>
+                    </article>
+                    <article class="method-step">
+                        <h3>Restoration-Guided <span>Depth Distillation</span></h3>
+                        <p>RGDD injects restoration features at several levels of the geometry network and uses the teacher’s depth predictions to refine surfaces.</p>
+                    </article>
+                    <article class="method-step">
+                        <h3>Geometry-Guided <span>Appearance Restoration</span></h3>
+                        <p>GGAR uses geometry to refine the restored frames. A confidence gate limits the influence of uncertain geometry.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="band" id="results">
+            <div class="container">
+                <h2 class="section-heading">Results</h2>
+                <p class="section-lead">Camera and depth estimates on degraded videos. Lower values are better.</p>
+                <div class="benchmark-panels">
+                    <div class="benchmark-panel">
+                        <table class="metric-table">
+                            <caption>Camera trajectory · ATE ↓</caption>
+                            <thead>
+                                <tr><th scope="col">Dataset</th><th scope="col">Robust3R</th><th scope="col">Second best</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><th scope="row">ScanNet</th><td>0.0573</td><td>0.0693 <span>Rto3D (FT)</span></td></tr>
+                                <tr><th scope="row">KITTI</th><td>0.6481</td><td>0.7024 <span>Rto3D (FT)</span></td></tr>
+                                <tr><th scope="row">Sintel</th><td>0.2770</td><td>0.3041 <span>CUT3R (FT)</span></td></tr>
+                                <tr><th scope="row">TUM-dynamics</th><td>0.0298</td><td>0.0485 <span>Pi3 (FT)</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="benchmark-panel">
+                        <table class="metric-table">
+                            <caption>Depth · AbsRel ↓</caption>
+                            <thead>
+                                <tr><th scope="col">Dataset</th><th scope="col">Robust3R</th><th scope="col">Second best</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><th scope="row">ScanNet</th><td>0.0580</td><td>0.0698 <span>Rto3D (FT)</span></td></tr>
+                                <tr><th scope="row">KITTI</th><td>0.1798</td><td>0.1997 <span>Rto3D (FT)</span></td></tr>
+                                <tr><th scope="row">Sintel</th><td>0.3822</td><td>0.4079 <span>Rto3D (FT)</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <p class="table-note">ATE measures absolute trajectory error. AbsRel measures absolute relative depth error. FT denotes fine-tuning.</p>
+                <figure>
+                    <a class="media-frame" href="assets/geometry.png" aria-label="View the full-resolution 3D comparisons">
+                        <img src="assets/geometry.png" width="2140" height="1064" loading="lazy"
+                             alt="Two rows of point clouds compare Robust3R with ground truth and six fine-tuned methods on a degraded indoor sequence.">
+                    </a>
+                    <figcaption class="caption"><strong>3D reconstruction.</strong> The left column shows the input sequence. Compare the shape of the doorway and the position of the cabinet across reconstructions. Camera paths are blue for Robust3R, green for ground truth, and orange for the fine-tuned baselines.</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section id="demo">
+            <div class="container">
+                <h2 class="section-heading">Interactive demo</h2>
+                <p class="section-lead">Choose a scene and drag the divider to compare restored details.</p>
+                <div class="scenes" role="group" aria-label="Sample scene">
+                    <button type="button" data-scene="office" aria-pressed="true">
+                        <img src="assets/demo/office-robust3r.png" alt="" loading="lazy">ScanNet
+                    </button>
+                    <button type="button" data-scene="harbour" aria-pressed="false">
+                        <span class="rotated"><img src="assets/demo/harbour-robust3r.png" alt="" loading="lazy"></span>RealVSR
+                    </button>
+                    <button type="button" data-scene="dome" aria-pressed="false">
+                        <img src="assets/demo/dome-robust3r.png" alt="" loading="lazy">MVSR4×
+                    </button>
+                </div>
+                <div class="compare-controls">
+                    <select aria-label="Left image" id="baseline">
+                        <option value="input">Degraded input</option>
+                        <option value="sparkvsr">SparkVSR</option>
+                        <option value="reference">Reference</option>
+                    </select>
+                    <strong>Robust3R</strong>
+                </div>
+                <div class="comparison" data-scene="office">
+                    <div class="frame"><img id="restored" src="assets/demo/office-robust3r.png" alt="Robust3R restoration" loading="lazy"></div>
+                    <div class="frame before"><img id="original" src="assets/demo/office-input.png" alt="Degraded input" loading="lazy"></div>
+                    <span class="divider" aria-hidden="true"></span>
+                    <input type="range" min="0" max="100" value="50" aria-label="Percentage of the left image visible">
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer>
+        <a href="https://github.com/Ka1Guan/Robust3R#todo">Release roadmap</a>
+        <a href="#top">Back to top ↑</a>
+    </footer>
 </body>
 </html>
