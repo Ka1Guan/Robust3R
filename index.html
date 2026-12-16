@@ -9,10 +9,11 @@
     <meta property="og:image" content="https://ka1guan.github.io/Robust3R/assets/teaser.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
-    <script src="cloud.js" defer></script>
-    <script src="site.js" defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="styles.css?v=3">
+    <script src="cloud.js?v=3" defer></script>
+    <script src="site.js?v=3" defer></script>
 </head>
 <body>
     <nav class="site-nav" aria-label="Project sections">
@@ -36,42 +37,53 @@
         <section class="container explorer" id="demo" aria-label="Interactive 3D reconstruction">
             <div class="viewer">
                 <div class="stage">
-                    <canvas tabindex="0" aria-label="Point cloud. Use arrow keys to rotate, plus or minus to zoom, and Home to reset."></canvas>
-                    <img id="poster" src="assets/scenes/hallway.webp" alt="Reconstructed point cloud">
-                    <div class="scene-info">
-                        <strong id="scene-name">Hallway</strong>
-                        <span id="count"></span>
+                    <div class="panes" tabindex="0" role="group" aria-label="Linked point clouds. Use arrow keys to rotate, plus or minus to zoom, and Home to reset.">
+                        <div class="pane" data-quality="lq">
+                            <canvas aria-label="Reconstruction from low-quality input"></canvas>
+                            <img src="assets/scenes/store-lq.webp" alt="">
+                            <div class="scene-info"><strong>LQ input</strong><span></span></div>
+                        </div>
+                        <div class="pane" data-quality="hq">
+                            <canvas aria-label="Reconstruction from high-quality input"></canvas>
+                            <img src="assets/scenes/store-hq.webp" alt="">
+                            <div class="scene-info"><strong>HQ input</strong><span></span></div>
+                        </div>
                     </div>
                     <div class="tools">
                         <button id="reset" type="button" title="Reset view" aria-label="Reset view">↺</button>
                         <button id="expand" type="button" title="Full screen" aria-label="Full screen"></button>
                     </div>
-                    <p id="message" role="status">Loading point cloud…</p>
+                    <p id="message" role="status">Enable JavaScript to explore this point cloud.</p>
+                    <script>
+                        const viewerStatus = document.getElementById('message');
+                        viewerStatus.textContent = 'Starting 3D viewer…';
+                        const startupTimer = setTimeout(() => {
+                            viewerStatus.textContent = 'The 3D viewer could not start. Reload the page to retry.';
+                        }, 15000);
+                    </script>
                 </div>
                 <div class="timeline">
                     <button type="button" id="play" aria-label="Play reconstruction" disabled></button>
-                    <input id="frame" type="range" min="1" max="90" value="90" aria-label="Reconstructed frames" disabled>
+                    <input id="frame" type="range" min="1" max="50" value="50" aria-label="Reconstructed frames" disabled>
                     <output for="frame" id="progress"></output>
                 </div>
             </div>
             <div class="scenes" role="group" aria-label="Choose a scene">
-                <button type="button" data-scene="hallway" aria-pressed="true">
-                    <img src="assets/scenes/hallway.webp" alt=""><span>Hallway<small>ScanNet</small></span>
+                <button type="button" data-scene="store" aria-pressed="true" title="RealVSR 407">
+                    <img src="assets/scenes/store-lq.webp" alt=""><span>Corner shop<small>RealVSR</small></span>
                 </button>
-                <button type="button" data-scene="store" aria-pressed="false">
-                    <img src="assets/scenes/store.webp" alt=""><span>Corner shop<small>RealVSR</small></span>
+                <button type="button" data-scene="lounge" aria-pressed="false" title="ScanNet scene0782_00">
+                    <img src="assets/scenes/lounge-lq.webp" alt=""><span>Lounge<small>ScanNet</small></span>
                 </button>
-                <button type="button" data-scene="dome" aria-pressed="false">
-                    <img src="assets/scenes/dome.webp" alt=""><span>Dome<small>MVSR4×</small></span>
+                <button type="button" data-scene="towers" aria-pressed="false" title="RealVSR 451">
+                    <img src="assets/scenes/towers-lq.webp" alt=""><span>Towers<small>RealVSR</small></span>
                 </button>
-                <button type="button" data-scene="street" aria-pressed="false">
-                    <img src="assets/scenes/street.webp" alt=""><span>Street<small>MVSR4×</small></span>
-                </button>
-                <button type="button" data-scene="coffee" aria-pressed="false">
-                    <img src="assets/scenes/coffee.webp" alt=""><span>Coffee bar<small>Deblur-NeRF</small></span>
+                <button type="button" data-scene="facade" aria-pressed="false" title="RealVSR 245">
+                    <img src="assets/scenes/facade-lq.webp" alt=""><span>Facade<small>RealVSR</small></span>
                 </button>
             </div>
-            <p class="hint">Select a scene to replay the reconstruction. Drag to rotate, scroll or pinch to zoom, and scrub to see the scene grow.</p>
+            <p class="hint">These examples show scenes where Robust3R recovers similar geometry from low-quality (LQ) and high-quality (HQ) inputs.<br>
+                Select a scene to replay both reconstructions. Drag either view to rotate, scroll or pinch to zoom, or scrub through the frames.</p>
         </section>
         <section class="teaser-section" id="overview">
             <div class="container">

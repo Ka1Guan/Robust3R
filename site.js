@@ -1,39 +1,48 @@
 const presets = {
-    hallway: { yaw: -0.55, pitch: 0.49, zoom: 1.07, x: 0.05, y: 0.025, pointSize: 2.85 },
-    store:   { yaw: -0.52, pitch: 0.34, zoom: 0.68, x: 0,    y: 0.12,  pointSize: 2.15 },
-    dome:    { yaw: -0.57, pitch: 0.32, zoom: 0.96, x: 0.02, y: 0.16,  pointSize: 2.25 },
-    street:  { yaw:  0.82, pitch: 0.31, zoom: 1.04, x: 0.02, y: 0.14,  pointSize: 2.2 },
-    coffee:  { yaw:  0.25, pitch: 0.32, zoom: 0.99, x: 0.02, y: -0.01, pointSize: 2.3 }
+    store: { yaw: -0.52, pitch: 0.3, zoom: 0.7, x: 0, y: 0.105, pointSize: 2.7 },
+    lounge: { yaw: -0.32, pitch: 0.35, zoom: 1.19, x: 0.02, y: 0.12, pointSize: 3.5 },
+    towers: { yaw: -0.37, pitch: 0.24, zoom: 1.5, x: -0.05, y: 0.06, pointSize: 2.6 },
+    facade: { yaw: 0.27, pitch: 0.22, zoom: 1.48, x: -0.04, y: 0.06, pointSize: 2.7 }
 };
 
 const viewer = document.querySelector('.viewer');
-const canvas = viewer.querySelector('canvas');
-const poster = document.querySelector('#poster');
+const panes = viewer.querySelector('.panes');
+const panels = Array.from(panes.children, pane => ({
+    quality: pane.dataset.quality,
+    canvas: pane.querySelector('canvas'),
+    poster: pane.querySelector('img'),
+    count: pane.querySelector('.scene-info span')
+}));
 const message = document.querySelector('#message');
 const slider = document.querySelector('#frame');
 const play = document.querySelector('#play');
 const progress = document.querySelector('#progress');
-const count = document.querySelector('#count');
 const expand = document.querySelector('#expand');
 const scenes = document.querySelectorAll('.scenes button');
-let renderer = pointRenderer(canvas);
-let current, view, ends, request, animation;
+let current, view, frameCount, request, animation;
 
 function draw() {
-    if (ends) renderer.draw(ends[slider.valueAsNumber - 1], view);
+    if (!frameCount) return;
+    for (const panel of panels) {
+        panel.renderer.draw(panel.ends[slider.valueAsNumber - 1], view);
+    }
 }
 
 new ResizeObserver(() => {
     const ratio = Math.min(devicePixelRatio, 2);
-    canvas.width = Math.round(canvas.clientWidth * ratio);
-    canvas.height = Math.round(canvas.clientHeight * ratio);
+    for (const { canvas } of panels) {
+        canvas.width = Math.round(canvas.clientWidth * ratio);
+        canvas.height = Math.round(canvas.clientHeight * ratio);
+    }
     draw();
-}).observe(canvas);
+}).observe(panes);
 
 function showFrame(number) {
     slider.value = number;
-    progress.textContent = number + ' / ' + ends.length;
-    count.textContent = ends[number - 1].toLocaleString('en-US') + ' points';
+    progress.textContent = number + ' / ' + frameCount;
+    for (const panel of panels) {
+        panel.count.textContent = panel.ends[number - 1].toLocaleString('en-US') + ' points';
+    }
     draw();
 }
 
@@ -44,14 +53,14 @@ function pause() {
 }
 
 function replay() {
-    if (slider.valueAsNumber === ends.length) showFrame(1);
+    if (slider.valueAsNumber === frameCount) showFrame(1);
     play.setAttribute('aria-label', 'Pause reconstruction');
     const start = performance.now();
     const first = slider.valueAsNumber;
     function tick(now) {
-        const next = Math.min(ends.length, first + Math.floor((now - start) * ends.length / 5500));
+        const next = Math.min(frameCount, first + Math.floor((now - start) * frameCount / 5500));
         if (next > slider.valueAsNumber) showFrame(next);
-        if (next === ends.length) pause();
+        if (next === frameCount) pause();
         else animation = requestAnimationFrame(tick);
     }
     animation = requestAnimationFrame(tick);
@@ -62,48 +71,94 @@ function resetView() {
     draw();
 }
 
+async function downloadScene(id, controller, onChunk) {
+    const { signal } = controller;
+    // Limit idle time, so a slow connection can still finish a large scene.
+    const abort = () => controller.abort();
+    let timer = setTimeout(abort, 15000);
+    try {
+        const response = await fetch('assets/scenes/' + id + '.bin', { signal });
+        if (!response.ok) throw new Error('Scene unavailable: HTTP ' + response.status);
+        if (!response.body) return await response.arrayBuffer();
+
+        const reader = response.body.getReader();
+        const chunks = [];
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (signal.aborted) return;
+            clearTimeout(timer);
+            timer = setTimeout(abort, 15000);
+            chunks.push(value);
+            onChunk(value.byteLength);
+        }
+        return new Blob(chunks).arrayBuffer();
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 async function selectScene(button, autoplay = true) {
     request?.abort();
-    request = new AbortController();
-    const { signal } = request;
+    const controller = new AbortController();
+    request = controller;
     pause();
     current = button;
     const id = button.dataset.scene;
     scenes.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-    document.querySelector('#scene-name').textContent = button.querySelector('span').firstChild.textContent;
-    poster.src = button.querySelector('img').src;
-    poster.hidden = false;
-    canvas.style.visibility = 'hidden';
-    count.textContent = progress.textContent = '';
+    for (const panel of panels) {
+        panel.poster.src = 'assets/scenes/' + id + '-' + panel.quality + '.webp';
+        panel.poster.hidden = false;
+        panel.canvas.style.visibility = 'hidden';
+        panel.count.textContent = '';
+    }
+    progress.textContent = '';
     slider.disabled = play.disabled = true;
-    ends = null;
-    message.textContent = 'Loading point cloud…';
-    if (!renderer) {
-        message.textContent = 'Enable WebGL to explore this point cloud.';
+    frameCount = 0;
+    message.textContent = 'Loading point clouds…';
+    if (panels.some(panel => !panel.renderer)) {
+        message.textContent = 'Enable WebGL to explore these point clouds.';
         return;
     }
 
     try {
-        const response = await fetch('assets/scenes/' + id + '.bin', { signal });
-        if (!response.ok) throw new Error('Scene unavailable');
-        const bytes = await response.arrayBuffer();
-        if (signal.aborted) return;
-        const cloud = reconstruct(bytes);
-        renderer.upload(cloud);
-        slider.max = cloud.ends.length;
+        let received = 0;
+        function onChunk(size) {
+            received += size;
+            message.textContent = 'Loading point clouds · ' + (received / 1e6).toFixed(2) + ' MB';
+        }
+        const buffers = await Promise.all(panels.map(panel =>
+            downloadScene(id + '-' + panel.quality, controller, onChunk)
+        ));
+        if (request !== controller) return;
+        if (controller.signal.aborted) throw new Error('Scene download timed out');
+        const clouds = buffers.map(reconstruct);
+        if (clouds[0].ends.length !== clouds[1].ends.length) throw new Error('Frame counts differ');
+        panels.forEach((panel, i) => {
+            panel.renderer.upload(clouds[i]);
+            panel.ends = clouds[i].ends;
+        });
+        slider.max = frameCount = clouds[0].ends.length;
         slider.disabled = play.disabled = false;
-        poster.hidden = true;
-        canvas.style.visibility = 'visible';
+        for (const panel of panels) {
+            panel.poster.hidden = true;
+            panel.canvas.style.visibility = 'visible';
+        }
         message.textContent = '';
-        resetView();
-        ends = cloud.ends;
-        showFrame(autoplay ? 1 : ends.length);
+        view = { ...presets[id] };
+        showFrame(autoplay ? 1 : frameCount);
         if (autoplay) replay();
     } catch (error) {
-        if (signal.aborted) return;
-        message.textContent = location.protocol === 'file:'
-            ? 'Serve this page over HTTP to load the point cloud.'
-            : 'Could not load this scene. Select it again to retry.';
+        if (request !== controller) return;
+        console.error('Could not load scene', id, error);
+        if (location.protocol === 'file:') {
+            message.textContent = 'Serve this page over HTTP to load the point cloud.';
+        } else if (controller.signal.aborted) {
+            message.textContent = 'Download stalled. Select the scene again to retry.';
+        } else {
+            message.textContent = 'Could not load this scene. Select it again to retry.';
+        }
+        controller.abort();
     }
 }
 
@@ -135,24 +190,26 @@ function separation() {
     const [a, b] = pointers.values();
     return Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY));
 }
-canvas.addEventListener('pointerdown', event => {
-    canvas.setPointerCapture(event.pointerId);
+panes.addEventListener('pointerdown', event => {
+    panes.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, event);
 });
-canvas.addEventListener('lostpointercapture', event => pointers.delete(event.pointerId));
-canvas.addEventListener('pointermove', event => {
+panes.addEventListener('lostpointercapture', event => pointers.delete(event.pointerId));
+panes.addEventListener('pointermove', event => {
     const previous = pointers.get(event.pointerId);
-    if (!previous || !ends) return;
+    if (!previous || !frameCount) return;
     const distance = pointers.size === 2 && separation();
     pointers.set(event.pointerId, event);
     if (distance) zoom(separation() / distance);
     else rotate((event.clientX - previous.clientX) * 0.008, (event.clientY - previous.clientY) * 0.008);
 });
-canvas.addEventListener('wheel', event => {
+panes.addEventListener('wheel', event => {
+    if (!frameCount) return;
     event.preventDefault();
     zoom(Math.exp(-event.deltaY * (event.deltaMode ? 0.04 : 0.0015)));
 }, { passive: false });
-canvas.addEventListener('keydown', event => {
+panes.addEventListener('keydown', event => {
+    if (!frameCount) return;
     switch (event.key) {
         case 'ArrowLeft': rotate(-0.1, 0); break;
         case 'ArrowRight': rotate(0.1, 0); break;
@@ -165,14 +222,26 @@ canvas.addEventListener('keydown', event => {
     }
     event.preventDefault();
 });
-canvas.addEventListener('webglcontextlost', event => {
-    event.preventDefault();
-    renderer = null;
-    selectScene(current, false);
-});
-canvas.addEventListener('webglcontextrestored', () => {
-    renderer = pointRenderer(canvas);
-    selectScene(current, false);
-});
+function startViewer() {
+    clearTimeout(startupTimer);
+    try {
+        for (const panel of panels) {
+            if (!panel.renderer) panel.renderer = pointRenderer(panel.canvas);
+        }
+    } catch (error) {
+        console.error('Could not start the 3D viewer', error);
+        message.textContent = 'Could not start the 3D viewer. Reload the page to retry.';
+        return;
+    }
+    selectScene(current || scenes[0], false);
+}
 
-selectScene(scenes[0], false);
+for (const panel of panels) {
+    panel.canvas.addEventListener('webglcontextlost', event => {
+        event.preventDefault();
+        panel.renderer = null;
+        selectScene(current, false);
+    });
+    panel.canvas.addEventListener('webglcontextrestored', startViewer);
+}
+startViewer();
