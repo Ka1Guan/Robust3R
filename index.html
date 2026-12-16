@@ -11,36 +11,72 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <script src="cloud.js" defer></script>
     <script src="site.js" defer></script>
 </head>
 <body>
     <nav class="site-nav" aria-label="Project sections">
         <div class="container nav-inner">
-            <a class="brand" href="#top">Robust3R</a>
+            <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>Robust3R</a>
             <div class="nav-links">
-                <a href="#top" aria-current="true">Overview</a>
-                <a href="#abstract">Abstract</a>
+                <a href="#demo">Demo</a>
+                <a href="#overview">Overview</a>
                 <a href="#method">Method</a>
                 <a href="#results">Results</a>
-                <a href="#demo">Demo</a>
+                <a href="https://github.com/Ka1Guan/Robust3R">GitHub ↗</a>
             </div>
         </div>
     </nav>
 
-    <header class="hero" id="top">
-        <div class="container">
-            <h1>Robust3R: <span>Degradation-Robust</span> <span>Feed-Forward</span> 3D Reconstruction</h1>
-            <div class="resource-row">
-                <a class="resource-link" href="https://github.com/Ka1Guan/Robust3R">GitHub</a>
-                <a class="resource-link" href="#demo">Interactive Demo</a>
-            </div>
-        </div>
+    <header class="hero container" id="top">
+        <h1>Robust<span>3R</span></h1>
+        <p><span>Degradation-Robust</span> <span>Feed-Forward</span> <span>3D Reconstruction</span></p>
     </header>
-
     <main>
-        <section class="teaser-section" aria-label="Overview">
+        <section class="container explorer" id="demo" aria-label="Interactive 3D reconstruction">
+            <div class="viewer">
+                <div class="stage">
+                    <canvas tabindex="0" aria-label="Point cloud. Use arrow keys to rotate, plus or minus to zoom, and Home to reset."></canvas>
+                    <img id="poster" src="assets/scenes/hallway.webp" alt="Reconstructed point cloud">
+                    <div class="scene-info">
+                        <strong id="scene-name">Hallway</strong>
+                        <span id="count"></span>
+                    </div>
+                    <div class="tools">
+                        <button id="reset" type="button" title="Reset view" aria-label="Reset view">↺</button>
+                        <button id="expand" type="button" title="Full screen" aria-label="Full screen"></button>
+                    </div>
+                    <p id="message" role="status">Loading point cloud…</p>
+                </div>
+                <div class="timeline">
+                    <button type="button" id="play" aria-label="Play reconstruction" disabled></button>
+                    <input id="frame" type="range" min="1" max="90" value="90" aria-label="Reconstructed frames" disabled>
+                    <output for="frame" id="progress"></output>
+                </div>
+            </div>
+            <div class="scenes" role="group" aria-label="Choose a scene">
+                <button type="button" data-scene="hallway" aria-pressed="true">
+                    <img src="assets/scenes/hallway.webp" alt=""><span>Hallway<small>ScanNet</small></span>
+                </button>
+                <button type="button" data-scene="store" aria-pressed="false">
+                    <img src="assets/scenes/store.webp" alt=""><span>Corner shop<small>RealVSR</small></span>
+                </button>
+                <button type="button" data-scene="dome" aria-pressed="false">
+                    <img src="assets/scenes/dome.webp" alt=""><span>Dome<small>MVSR4×</small></span>
+                </button>
+                <button type="button" data-scene="street" aria-pressed="false">
+                    <img src="assets/scenes/street.webp" alt=""><span>Street<small>MVSR4×</small></span>
+                </button>
+                <button type="button" data-scene="coffee" aria-pressed="false">
+                    <img src="assets/scenes/coffee.webp" alt=""><span>Coffee bar<small>Deblur-NeRF</small></span>
+                </button>
+            </div>
+            <p class="hint">Select a scene to replay the reconstruction. Drag to rotate, scroll or pinch to zoom, and scrub to see the scene grow.</p>
+        </section>
+        <section class="teaser-section" id="overview">
             <div class="container">
-                <p class="teaser-tldr"><strong>TL;DR.</strong> Robust3R recovers camera motion, dense 3D geometry, and restored video from degraded frames in a single forward pass.</p>
+                <h2 class="section-heading">Overview</h2>
+                <p class="teaser-tldr">Robust3R recovers camera motion, dense geometry, and restored video in one forward pass. The viewer uses the estimated camera poses to assemble the point maps frame by frame. Each point takes its color from the corresponding restored frame.</p>
                 <figure>
                     <a class="media-frame" href="assets/teaser.png" aria-label="View the full-resolution overview">
                         <img src="assets/teaser.png" width="2600" height="1272" fetchpriority="high"
@@ -51,22 +87,7 @@
             </div>
         </section>
 
-        <section class="band" id="abstract">
-            <div class="container">
-                <h2 class="section-heading">Abstract</h2>
-                <p class="abstract-copy">
-                    Noise, blur, and compression can obscure the features that 3D reconstruction models use to match views.
-                    Restoring the video first can introduce artifacts that the model interprets as scene structure.
-                    We propose <strong>Robust3R</strong>, a feed-forward model that lets geometry and video restoration guide each other.
-                    A frozen teacher processes clean frames and provides camera and depth supervision for the model that sees degraded frames.
-                    Features from the restoration network help recover fine surface details. The predicted geometry and its confidence then guide the restoration of appearance.
-                    Training requires paired clean and degraded videos but no ground-truth camera poses or depth.
-                    At inference, Robust3R takes only the degraded video and predicts camera poses, dense point maps, and restored frames.
-                </p>
-            </div>
-        </section>
-
-        <section id="method">
+        <section class="band" id="method">
             <div class="container">
                 <h2 class="section-heading">Method</h2>
                 <figure class="method-figure">
@@ -74,7 +95,7 @@
                         <img src="assets/method.png" width="2636" height="1192" loading="lazy"
                              alt="Three training stages connect the geometry encoder, geometry decoder, and video restoration network. The inference path on the right takes a degraded video as its only input.">
                     </a>
-                    <figcaption class="caption"><strong>Training and inference.</strong> We train lightweight adapters that connect Pi3 and SparkVSR. The colored paths show gradient flow during the three training stages. At inference, the model runs without the clean teacher.</figcaption>
+                    <figcaption class="caption"><strong>Training and inference.</strong> We connect Pi3 and SparkVSR with lightweight adapters trained on paired clean and degraded videos. A frozen teacher supplies camera and depth supervision. The colored paths show gradient flow during the three training stages. At inference, the model runs without the clean teacher.</figcaption>
                 </figure>
                 <div class="method-steps">
                     <article class="method-step">
@@ -93,7 +114,7 @@
             </div>
         </section>
 
-        <section class="band" id="results">
+        <section id="results">
             <div class="container">
                 <h2 class="section-heading">Results</h2>
                 <p class="section-lead">Camera and depth estimates on degraded videos. Lower values are better.</p>
@@ -137,37 +158,6 @@
             </div>
         </section>
 
-        <section id="demo">
-            <div class="container">
-                <h2 class="section-heading">Interactive demo</h2>
-                <p class="section-lead">Choose a scene and drag the divider to compare restored details.</p>
-                <div class="scenes" role="group" aria-label="Sample scene">
-                    <button type="button" data-scene="office" aria-pressed="true">
-                        <img src="assets/demo/office-robust3r.png" alt="" loading="lazy">ScanNet
-                    </button>
-                    <button type="button" data-scene="harbour" aria-pressed="false">
-                        <span class="rotated"><img src="assets/demo/harbour-robust3r.png" alt="" loading="lazy"></span>RealVSR
-                    </button>
-                    <button type="button" data-scene="dome" aria-pressed="false">
-                        <img src="assets/demo/dome-robust3r.png" alt="" loading="lazy">MVSR4×
-                    </button>
-                </div>
-                <div class="compare-controls">
-                    <select aria-label="Left image" id="baseline">
-                        <option value="input">Degraded input</option>
-                        <option value="sparkvsr">SparkVSR</option>
-                        <option value="reference">Reference</option>
-                    </select>
-                    <strong>Robust3R</strong>
-                </div>
-                <div class="comparison" data-scene="office">
-                    <div class="frame"><img id="restored" src="assets/demo/office-robust3r.png" alt="Robust3R restoration" loading="lazy"></div>
-                    <div class="frame before"><img id="original" src="assets/demo/office-input.png" alt="Degraded input" loading="lazy"></div>
-                    <span class="divider" aria-hidden="true"></span>
-                    <input type="range" min="0" max="100" value="50" aria-label="Percentage of the left image visible">
-                </div>
-            </div>
-        </section>
     </main>
     <footer>
         <a href="https://github.com/Ka1Guan/Robust3R#todo">Release roadmap</a>
