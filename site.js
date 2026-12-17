@@ -1,8 +1,8 @@
 const presets = {
     store: { yaw: -0.52, pitch: 0.3, zoom: 0.7, x: 0, y: 0.105, pointSize: 2.7 },
     lounge: { yaw: -0.32, pitch: 0.35, zoom: 1.19, x: 0.02, y: 0.12, pointSize: 3.5 },
-    dome: { yaw: -0.42, pitch: 0.34, zoom: 0.86, x: 0, y: 0.06, pointSize: 2.9 },
-    desk: { yaw: -0.38, pitch: 0.34, zoom: 1.04, x: 0, y: 0.07, pointSize: 2.85 },
+    dome: { yaw: -0.42, pitch: 0.34, zoom: 0.8, x: 0.32, y: 0.06, pointSize: 2.9 },
+    desk: { yaw: -0.38, pitch: 0.34, zoom: 0.95, x: 0.45, y: 0.07, pointSize: 2.85 },
     drive: { yaw: 0.62, pitch: 0.48, zoom: 1.01, x: 0, y: 0.08, pointSize: 3.35 }
 };
 
@@ -12,6 +12,7 @@ const panels = Array.from(panes.children, pane => ({
     quality: pane.dataset.quality,
     canvas: pane.querySelector('canvas'),
     poster: pane.querySelector('img'),
+    input: pane.querySelector('.input-frame'),
     count: pane.querySelector('.scene-info span')
 }));
 const message = document.querySelector('#message');
@@ -21,6 +22,40 @@ const progress = document.querySelector('#progress');
 const expand = document.querySelector('#expand');
 const scenes = document.querySelectorAll('.scenes button');
 let current, view, frameCount, request, animation;
+
+// Each input sheet packs the sampled frames left to right in six columns.
+const columns = 6;
+function showInputs(number) {
+    const rows = Math.ceil(frameCount / columns);
+    const x = (number - 1) % columns;
+    const y = Math.floor((number - 1) / columns);
+    panes.style.setProperty('--frame-x', x * 100 / (columns - 1) + '%');
+    panes.style.setProperty('--frame-y', y * 100 / Math.max(1, rows - 1) + '%');
+}
+
+function setInputZoom(enlarged) {
+    panes.classList.toggle('show-inputs', enlarged);
+    for (const { input, quality } of panels) {
+        input.setAttribute('aria-pressed', String(enlarged));
+        input.title = enlarged ? 'Return to point clouds' : 'Enlarge both inputs';
+        input.setAttribute('aria-label', quality.toUpperCase() + ' input. ' + input.title);
+    }
+}
+
+async function loadInputs(id, signal) {
+    const sheets = panels.map(({ quality }) => {
+        const image = new Image();
+        image.src = 'assets/inputs/' + id + '-' + quality + '.webp';
+        return image;
+    });
+    try {
+        await Promise.all(sheets.map(image => image.decode()));
+        return sheets;
+    } catch (error) {
+        if (!signal.aborted) console.warn('Could not load input frames', id, error);
+        return null;
+    }
+}
 
 function draw() {
     if (!frameCount) return;
@@ -40,6 +75,7 @@ new ResizeObserver(() => {
 
 function showFrame(number) {
     slider.value = number;
+    showInputs(number);
     progress.textContent = number + ' / ' + frameCount;
     for (const panel of panels) {
         panel.count.textContent = panel.ends[number - 1].toLocaleString('en-US') + ' points';
@@ -106,8 +142,11 @@ async function selectScene(button, autoplay = true) {
     pause();
     current = button;
     const id = button.dataset.scene;
+    setInputZoom(false);
     scenes.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     for (const panel of panels) {
+        panel.input.hidden = true;
+        panel.input.style.backgroundImage = '';
         panel.poster.src = 'assets/scenes/' + id + '-' + panel.quality + '.webp';
         panel.poster.hidden = false;
         panel.canvas.style.visibility = 'hidden';
@@ -128,6 +167,7 @@ async function selectScene(button, autoplay = true) {
             received += size;
             message.textContent = 'Loading point clouds · ' + (received / 1e6).toFixed(2) + ' MB';
         }
+        const inputs = loadInputs(id, controller.signal);
         const buffers = await Promise.all(panels.map(panel =>
             downloadScene(id + '-' + panel.quality, controller, onChunk)
         ));
@@ -149,6 +189,21 @@ async function selectScene(button, autoplay = true) {
         view = { ...presets[id] };
         showFrame(autoplay ? 1 : frameCount);
         if (autoplay) replay();
+
+        const sheets = await inputs;
+        if (request !== controller) return;
+        if (!sheets) {
+            message.textContent = 'Input frames unavailable. Select the scene again to retry.';
+            return;
+        }
+        const rows = Math.ceil(frameCount / columns);
+        panels.forEach(({ input }, i) => {
+            const sheet = sheets[i];
+            input.style.setProperty('--ratio', (sheet.naturalWidth / columns) / (sheet.naturalHeight / rows));
+            input.style.backgroundSize = columns * 100 + '% ' + rows * 100 + '%';
+            input.style.backgroundImage = 'url("' + sheet.src + '")';
+            input.hidden = false;
+        });
     } catch (error) {
         if (request !== controller) return;
         console.error('Could not load scene', id, error);
@@ -169,7 +224,10 @@ slider.addEventListener('input', () => {
     pause();
     showFrame(slider.valueAsNumber);
 });
-document.querySelector('#reset').addEventListener('click', resetView);
+document.querySelector('#reset').addEventListener('click', () => {
+    setInputZoom(false);
+    resetView();
+});
 expand.hidden = !document.fullscreenEnabled;
 expand.addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : viewer.requestFullscreen());
 document.addEventListener('fullscreenchange', () => {
@@ -192,6 +250,7 @@ function separation() {
     return Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY));
 }
 panes.addEventListener('pointerdown', event => {
+    if (event.target.closest('button') || panes.classList.contains('show-inputs')) return;
     panes.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, event);
 });
@@ -205,11 +264,13 @@ panes.addEventListener('pointermove', event => {
     else rotate((event.clientX - previous.clientX) * 0.008, (event.clientY - previous.clientY) * 0.008);
 });
 panes.addEventListener('wheel', event => {
-    if (!frameCount) return;
+    if (!frameCount || panes.classList.contains('show-inputs')) return;
     event.preventDefault();
     zoom(Math.exp(-event.deltaY * (event.deltaMode ? 0.04 : 0.0015)));
 }, { passive: false });
 panes.addEventListener('keydown', event => {
+    if (event.key === 'Escape') setInputZoom(false);
+    if (panes.classList.contains('show-inputs')) return;
     if (!frameCount) return;
     switch (event.key) {
         case 'ArrowLeft': rotate(-0.1, 0); break;
@@ -238,6 +299,7 @@ function startViewer() {
 }
 
 for (const panel of panels) {
+    panel.input.addEventListener('click', () => setInputZoom(!panes.classList.contains('show-inputs')));
     panel.canvas.addEventListener('webglcontextlost', event => {
         event.preventDefault();
         panel.renderer = null;

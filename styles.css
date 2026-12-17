@@ -277,7 +277,7 @@ figure { margin: 0; }
     touch-action: none;
     cursor: grab;
 }
-.pane { position: relative; }
+.pane { position: relative; container-type: size; }
 .pane canvas, .pane img {
     position: absolute;
     inset: 0;
@@ -316,8 +316,43 @@ figure { margin: 0; }
     color: inherit;
     font-size: 23px;
 }
-.viewer button:hover { background: #ffffff26; }
+.viewer button:hover { background-color: #ffffff26; }
 .viewer button:focus-visible { outline-color: #87b7ff; }
+
+.viewer .input-frame {
+    position: absolute;
+    bottom: 4%;
+    left: 3%;
+    width: min(23%, calc(38cqh * var(--ratio)));
+    height: auto;
+    aspect-ratio: var(--ratio);
+    background-position: var(--frame-x) var(--frame-y);
+    background-repeat: no-repeat;
+    border: 0;
+    box-shadow: 0 0 0 1px #ffffff80, 0 3px 12px #07112466;
+    cursor: zoom-in;
+}
+.input-frame:hover { box-shadow: 0 0 0 2px white; }
+.input-frame::after {
+    content: "⤢";
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font: 15px/1 Arial, sans-serif;
+    background: #0b172dbd;
+}
+.show-inputs { cursor: default; }
+.show-inputs canvas { opacity: 0; }
+.show-inputs .input-frame {
+    inset: 52px 0 10px;
+    margin: auto;
+    width: min(95%, calc((100cqh - 62px) * var(--ratio)));
+    cursor: zoom-out;
+}
+.show-inputs .input-frame::after { content: "×"; }
+.show-inputs .scene-info span { display: none; }
 
 #expand::before, #play::before {
     display: block;
