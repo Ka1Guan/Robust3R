@@ -13,7 +13,7 @@
           rel="stylesheet" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="styles.css?v=5">
     <script src="cloud.js?v=3" defer></script>
-    <script src="site.js?v=5" defer></script>
+    <script src="site.js?v=6" defer></script>
 </head>
 <body>
     <nav class="site-nav" aria-label="Project sections">
@@ -40,13 +40,13 @@
                     <div class="panes" tabindex="0" role="group" aria-label="Linked point clouds. Use arrow keys to rotate, plus or minus to zoom, and Home to reset.">
                         <div class="pane" data-quality="lq">
                             <canvas aria-label="Reconstruction from low-quality input"></canvas>
-                            <img src="assets/scenes/store-lq.webp" alt="">
+                            <img src="assets/scenes/patio-lq.webp" alt="">
                             <button class="input-frame" type="button" hidden aria-label="Enlarge both inputs from the LQ preview" aria-pressed="false"></button>
                             <div class="scene-info"><strong>LQ input</strong><span></span></div>
                         </div>
                         <div class="pane" data-quality="hq">
                             <canvas aria-label="Reconstruction from high-quality input"></canvas>
-                            <img src="assets/scenes/store-hq.webp" alt="">
+                            <img src="assets/scenes/patio-hq.webp" alt="">
                             <button class="input-frame" type="button" hidden aria-label="Enlarge both inputs from the HQ preview" aria-pressed="false"></button>
                             <div class="scene-info"><strong>HQ input</strong><span></span></div>
                         </div>
@@ -66,13 +66,13 @@
                 </div>
                 <div class="timeline">
                     <button type="button" id="play" aria-label="Play reconstruction" disabled></button>
-                    <input id="frame" type="range" min="1" max="50" value="50" aria-label="Reconstructed frames" disabled>
+                    <input id="frame" type="range" min="1" max="9" value="9" aria-label="Reconstructed frames" disabled>
                     <output for="frame" id="progress"></output>
                 </div>
             </div>
             <div class="scenes" role="group" aria-label="Choose a scene">
-                <button type="button" data-scene="store" aria-pressed="true" title="RealVSR 407">
-                    <img src="assets/scenes/store-lq.webp" alt=""><span>Corner shop<small>RealVSR</small></span>
+                <button type="button" data-scene="patio" aria-pressed="true" title="ETH3D courtyard · DSC_0286–0294">
+                    <img src="assets/scenes/patio-lq.webp" alt=""><span>Courtyard<small>ETH3D</small></span>
                 </button>
                 <button type="button" data-scene="lounge" aria-pressed="false" title="ScanNet scene0782_00">
                     <img src="assets/scenes/lounge-lq.webp" alt=""><span>Lounge<small>ScanNet</small></span>
@@ -83,12 +83,12 @@
                 <button type="button" data-scene="desk" aria-pressed="false" title="TUM-dynamics freiburg3_sitting_halfsphere">
                     <img src="assets/scenes/desk-lq.webp" alt=""><span>Desk<small>TUM<span class="split-name">-dynamics</span></small></span>
                 </button>
-                <button type="button" data-scene="drive" aria-pressed="false" title="KITTI 03_000000">
-                    <img src="assets/scenes/drive-lq.webp" alt=""><span>Drive<small>KITTI</small></span>
+                <button type="button" data-scene="junction" aria-pressed="false" title="KITTI 00 · frames 2240–2256">
+                    <img src="assets/scenes/junction-lq.webp" alt=""><span>Junction<small>KITTI</small></span>
                 </button>
             </div>
             <p class="hint">Click either input to enlarge both frames. Drag the point clouds to rotate, scroll or pinch to zoom, and use the slider to scrub.<br>
-                Each reconstruction uses the low-quality (LQ) or high-quality (HQ) sequence shown. Dome, Desk and Drive show foreground crops.</p>
+                Robust3R reconstructs each sequence independently. Courtyard is an additional example from ETH3D. Dome, Desk and Junction show foreground crops.</p>
         </section>
         <section class="teaser-section" id="overview">
             <div class="container">
