@@ -164,6 +164,13 @@ main section {
 }
 .teaser-tldr strong { color: var(--accent-dark); }
 
+.abstract {
+    max-width: 840px;
+    margin: 38px auto 0;
+    scroll-margin-top: 84px;
+}
+.abstract p { margin: 14px 0 0; color: var(--body); line-height: 1.7; }
+
 .method-figure { margin: 0 0 20px; }
 
 .method-steps {
@@ -194,33 +201,62 @@ main section {
     line-height: 1.55;
 }
 
-.benchmark-panels {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-    width: min(900px, 100%);
-    margin: 0 auto;
+.benchmark { border-block: 1px solid var(--ink); }
+.benchmark + .benchmark { margin-top: 14px; }
+.benchmark summary {
+    padding: 12px 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+.benchmark summary::marker { color: var(--accent); }
+.benchmark summary:hover { color: var(--accent-dark); }
+.benchmark summary span {
+    float: right;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 24px;
 }
 
-.benchmark-panel {
-    border-top: 1px solid var(--ink);
-    border-bottom: 1px solid var(--ink);
-}
-
+.table-scroll { overflow-x: auto; }
 .metric-table {
     width: 100%;
-    border-collapse: collapse;
+    min-width: 810px;
+    border-spacing: 0;
     table-layout: fixed;
+    font-size: 14px;
     font-variant-numeric: tabular-nums;
 }
 
 .metric-table th,
 .metric-table td {
-    padding: 8px 10px;
-    border-top: 1px solid var(--line);
-    text-align: right;
-    vertical-align: middle;
+    padding: 6px 8px;
+    text-align: center;
+    white-space: nowrap;
 }
+.metric-table thead { background: var(--soft); }
+.metric-table thead th { font-weight: 600; }
+.metric-table thead tr + tr { color: var(--muted); font-size: 12px; }
+.metric-table tbody tr { background: #fff; color: var(--body); }
+.metric-table tbody th { font-weight: 500; }
+.metric-table th[rowspan],
+.metric-table tbody th {
+    position: sticky;
+    left: 0;
+    width: 158px;
+    background: inherit;
+    text-align: left;
+}
+.metric-table th[rowspan] { background: var(--soft); }
+.metric-table th[colspan],
+.metric-table thead tr + tr th:nth-child(odd),
+.metric-table td:nth-child(even) { border-left: 1px solid var(--line); }
+.metric-table tbody tr:nth-child(odd) > * { border-top: 1px solid var(--line); }
+.metric-table tbody .ours { background: #edf4ff; color: var(--ink); }
+.metric-table .ours th { color: var(--accent-dark); font-weight: 600; }
+.metric-table tbody tr:hover { background: #e2ecff; }
+.metric-table u { text-underline-offset: 3px; }
+.table-note { margin: 12px auto 26px; color: var(--muted); font-size: 13px; }
 
 footer {
     padding: 27px 0;
@@ -243,21 +279,6 @@ figure { margin: 0; }
 
 .media-frame img { width: 100%; height: auto; }
 .method-step h3 span { display: block; }
-.metric-table caption {
-    padding: 10px;
-    font-size: 17px;
-    font-weight: 700;
-    text-align: left;
-}
-
-.metric-table th:first-child { text-align: left; width: 36%; }
-.metric-table th:nth-child(2) { width: 26%; }
-.metric-table thead th { color: var(--muted); font-size: 12px; font-weight: 600; }
-.metric-table tbody th { color: var(--body); font-size: 14px; font-weight: 500; }
-.metric-table td { color: var(--muted); font-size: 14px; }
-.metric-table td:nth-child(2) { color: var(--accent-dark); font-weight: 700; }
-.metric-table td span { font-size: 11px; white-space: nowrap; }
-.table-note { margin: 12px auto 26px; color: var(--muted); font-size: 13px; text-align: center; }
 
 .explorer {
     display: grid;
@@ -505,9 +526,8 @@ footer a { margin-inline: 10px; }
     .scenes button { flex-direction: column; text-align: center; gap: 5px; padding: 5px; }
     .scenes img { width: 100%; height: auto; }
     .scenes small { margin: 0; }
-    .method-steps, .benchmark-panels { grid-template-columns: 1fr; }
+    .method-steps { grid-template-columns: 1fr; }
     .method-step h3 span { display: inline; }
-    .benchmark-panels { max-width: 550px; }
 }
 
 @media (max-width: 760px) {
@@ -523,7 +543,8 @@ footer a { margin-inline: 10px; }
     .affiliations { font-size: 13px; row-gap: 1px; }
     .correspondence { font-size: 12px; }
     .section-heading { font-size: 26px; }
-    .section-lead, .teaser-tldr { font-size: 15px; }
+    .section-lead, .teaser-tldr, .abstract p { font-size: 15px; }
+    .abstract { margin-top: 28px; }
     .teaser-tldr { margin: 18px auto; text-align: left; text-wrap: pretty; }
     .citation-block { padding: 12px; }
     .citation-block pre { font-size: 12px; }
@@ -544,11 +565,11 @@ footer a { margin-inline: 10px; }
     .scenes .split-name { display: none; }
     .hint { font-size: 12px; }
     #message { width: max-content; max-width: 95%; }
-    .metric-table th, .metric-table td { padding: 8px 4px; }
-    .metric-table td span { display: block; }
-}
-@media (max-width: 420px) {
-    .metric-table tbody th { font-size: 12px; }
+    .benchmark summary { padding: 10px 2px; font-size: 14px; }
+    .benchmark summary span { font-size: 11px; line-height: 21px; }
+    .metric-table { min-width: 706px; font-size: 12px; }
+    .metric-table th, .metric-table td { padding: 7px 4px; }
+    .metric-table th[rowspan] { width: 126px; }
 }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }

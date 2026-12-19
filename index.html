@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
           rel="stylesheet" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="styles.css?v=8">
+    <link rel="stylesheet" href="styles.css?v=9">
     <script src="cloud.js?v=3" defer></script>
     <script src="site.js?v=8" defer></script>
 </head>
@@ -57,6 +57,12 @@
                     </a>
                     <figcaption class="caption"><strong>Overview.</strong> The door and walls fragment when Pi3 processes the degraded video directly. Restoring each frame before reconstruction still leaves errors in the camera path. Robust3R exchanges features between the two tasks to recover the room and the camera trajectory together.</figcaption>
                 </figure>
+                <div class="abstract" id="abstract">
+                    <h2 class="section-heading">Abstract</h2>
+                    <p>Feed-forward 3D reconstruction models can efficiently recover camera motion and dense scene geometry, but their predictions deteriorate substantially when videos undergo unknown compound degradations. Fine-tuning on degraded data can impair performance on clean inputs, whereas restoration-based pre-processing often introduces artifacts into multi-view geometric reasoning. We present Robust3R, a framework that integrates pretrained geometric foundation models with video restoration priors to achieve resilient reconstruction while preserving clean-scene performance.</p>
+                    <p>Robust3R operates through three progressive stages: (1) Cross-Quality Camera Distillation transfers camera representations and relative motion from a frozen clean teacher, restoring the cross-view consistency disrupted by degradations; (2) Restoration-Guided Depth Distillation further injects multi-level spatiotemporal restoration features into geometric decoding, complementing these global relations with fine-grained surface geometry; and (3) Geometry-Guided Appearance Restoration uses the recovered geometry and its confidence to refine restoration latents, providing geometry-consistent appearance for colored 3D reconstruction.</p>
+                    <p>Robust3R requires neither ground-truth camera poses nor depth annotations during training. At inference, it jointly recovers camera motion, dense scene geometry, and a restored video sequence from a degraded video in a single forward pass. Experiments across synthetic and real-world degradations demonstrate Robust3R’s robust reconstruction performance under varying degradation severities. The source code and pretrained model will be released.</p>
+                </div>
             </div>
         </section>
 
@@ -90,37 +96,262 @@
         <section id="results">
             <div class="container">
                 <h2 class="section-heading">Results</h2>
-                <p class="section-lead">Camera and depth estimates on degraded videos. Lower values are better.</p>
-                <div class="benchmark-panels">
-                    <div class="benchmark-panel">
-                        <table class="metric-table">
-                            <caption>Camera trajectory · ATE ↓</caption>
+                <p class="section-lead">We report absolute trajectory error (ATE) for camera motion and absolute relative error (AbsRel) for video depth. Lower values are better for both metrics.</p>
+                <details class="benchmark" open>
+                    <summary>Degraded inputs (LQ)<span>Tables S16 &amp; S18</span></summary>
+                    <div class="table-scroll" tabindex="0" role="region" aria-label="Degraded inputs (LQ) results">
+                        <table class="metric-table" aria-label="Camera and video depth errors on degraded inputs (LQ)">
+                            <colgroup span="1"></colgroup>
+                            <colgroup span="2"></colgroup>
+                            <colgroup span="2"></colgroup>
+                            <colgroup span="2"></colgroup>
+                            <colgroup span="2"></colgroup>
                             <thead>
-                                <tr><th scope="col">Dataset</th><th scope="col">Robust3R</th><th scope="col">Second best</th></tr>
+                                <tr>
+                                    <th scope="col" rowspan="2">Method</th>
+                                    <th scope="colgroup" colspan="2">ScanNet (Seen)</th>
+                                    <th scope="colgroup" colspan="2">KITTI</th>
+                                    <th scope="colgroup" colspan="2">Sintel</th>
+                                    <th scope="colgroup" colspan="2">TUM-dynamics</th>
+                                </tr>
+                                <tr>
+                                    <th scope="col">ATE ↓</th><th scope="col">AbsRel ↓</th>
+                                    <th scope="col">ATE ↓</th><th scope="col">AbsRel ↓</th>
+                                    <th scope="col">ATE ↓</th><th scope="col">AbsRel ↓</th>
+                                    <th scope="col">ATE ↓</th><th scope="col">AbsRel ↓</th>
+                                </tr>
                             </thead>
                             <tbody>
-                                <tr><th scope="row">ScanNet</th><td>0.0573</td><td>0.0693 <span>Rto3D (FT)</span></td></tr>
-                                <tr><th scope="row">KITTI</th><td>0.6481</td><td>0.7024 <span>Rto3D (FT)</span></td></tr>
-                                <tr><th scope="row">Sintel</th><td>0.2770</td><td>0.3041 <span>CUT3R (FT)</span></td></tr>
-                                <tr><th scope="row">TUM-dynamics</th><td>0.0298</td><td>0.0485 <span>Pi3 (FT)</span></td></tr>
+                                <tr>
+                                    <th scope="row">Pi3 (D)</th>
+                                    <td>0.1911</td><td>0.1836</td>
+                                    <td>1.7167</td><td>0.2046</td>
+                                    <td>0.3753</td><td>0.4607</td>
+                                    <td>0.0880</td><td>0.2755</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Pi3 (FT)</th>
+                                    <td>0.1066</td><td>0.1064</td>
+                                    <td>1.0781</td><td>0.2369</td>
+                                    <td>0.3084</td><td>0.4806</td>
+                                    <td>0.0485</td><td>0.1821</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">VGGT (D)</th>
+                                    <td>0.3014</td><td>0.2871</td>
+                                    <td>6.1502</td><td>0.4034</td>
+                                    <td>0.5318</td><td>0.6255</td>
+                                    <td>0.1092</td><td>0.3236</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">VGGT (FT)</th>
+                                    <td>0.1354</td><td>0.1024</td>
+                                    <td>1.8579</td><td>0.2076</td>
+                                    <td>0.3541</td><td>0.4424</td>
+                                    <td>0.0530</td><td>0.1711</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">CUT3R (D)</th>
+                                    <td>0.3079</td><td>0.3857</td>
+                                    <td>6.8025</td><td>0.4251</td>
+                                    <td>0.4031</td><td>0.6373</td>
+                                    <td>0.1473</td><td>0.4220</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">CUT3R (FT)</th>
+                                    <td>0.1581</td><td>0.1760</td>
+                                    <td>2.5535</td><td>0.3749</td>
+                                    <td>0.3041</td><td>0.5523</td>
+                                    <td>0.0818</td><td>0.2324</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">MapAnything (D)</th>
+                                    <td>0.2822</td><td>0.2334</td>
+                                    <td>7.1596</td><td>0.4214</td>
+                                    <td>0.4450</td><td>0.5863</td>
+                                    <td>0.1141</td><td>0.2784</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">MapAnything (FT)</th>
+                                    <td>0.1269</td><td>0.1354</td>
+                                    <td>2.3200</td><td>0.2896</td>
+                                    <td>0.3609</td><td>0.4964</td>
+                                    <td>0.0734</td><td>0.2051</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">GARD (D)</th>
+                                    <td>0.1878</td><td>0.2148</td>
+                                    <td>4.3985</td><td>0.3801</td>
+                                    <td>0.4274</td><td>0.6257</td>
+                                    <td>0.1351</td><td>0.3000</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">GARD (FT)</th>
+                                    <td>0.1341</td><td>0.1965</td>
+                                    <td>5.3846</td><td>0.3377</td>
+                                    <td>0.3479</td><td>0.6261</td>
+                                    <td>0.1077</td><td>0.2556</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Rto3D (D)</th>
+                                    <td>0.0981</td><td>0.1212</td>
+                                    <td>0.9299</td><td>0.2035</td>
+                                    <td>0.3168</td><td>0.4224</td>
+                                    <td>0.0547</td><td>0.1725</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Rto3D (FT)</th>
+                                    <td>0.0693</td><td>0.0698</td>
+                                    <td>0.7024</td><td>0.1997</td>
+                                    <td>0.3399</td><td>0.4079</td>
+                                    <td>0.0539</td><td>0.1617</td>
+                                </tr>
+                                <tr class="ours">
+                                    <th scope="row">Robust3R (SI)</th>
+                                    <td><u>0.0580</u></td><td><u>0.0611</u></td>
+                                    <td><u>0.6617</u></td><td><u>0.1840</u></td>
+                                    <td><strong>0.2710</strong></td><td><u>0.3989</u></td>
+                                    <td><u>0.0329</u></td><td><u>0.1314</u></td>
+                                </tr>
+                                <tr class="ours">
+                                    <th scope="row">Robust3R (SII)</th>
+                                    <td><strong>0.0573</strong></td><td><strong>0.0580</strong></td>
+                                    <td><strong>0.6481</strong></td><td><strong>0.1798</strong></td>
+                                    <td><u>0.2770</u></td><td><strong>0.3822</strong></td>
+                                    <td><strong>0.0298</strong></td><td><strong>0.1206</strong></td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
-                    <div class="benchmark-panel">
-                        <table class="metric-table">
-                            <caption>Depth · AbsRel ↓</caption>
+                </details>
+                <details class="benchmark">
+                    <summary>Clean inputs (HQ)<span>Tables S17 &amp; S19</span></summary>
+                    <div class="table-scroll" tabindex="0" role="region" aria-label="Clean inputs (HQ) results">
+                        <table class="metric-table" aria-label="Camera and video depth errors on clean inputs (HQ)">
+                            <colgroup span="1"></colgroup>
+                            <colgroup span="2"></colgroup>
+                            <colgroup span="2"></colgroup>
+                            <colgroup span="2"></colgroup>
+                            <colgroup span="2"></colgroup>
                             <thead>
-                                <tr><th scope="col">Dataset</th><th scope="col">Robust3R</th><th scope="col">Second best</th></tr>
+                                <tr>
+                                    <th scope="col" rowspan="2">Method</th>
+                                    <th scope="colgroup" colspan="2">ScanNet (Seen)</th>
+                                    <th scope="colgroup" colspan="2">KITTI</th>
+                                    <th scope="colgroup" colspan="2">Sintel</th>
+                                    <th scope="colgroup" colspan="2">TUM-dynamics</th>
+                                </tr>
+                                <tr>
+                                    <th scope="col">ATE ↓</th><th scope="col">AbsRel ↓</th>
+                                    <th scope="col">ATE ↓</th><th scope="col">AbsRel ↓</th>
+                                    <th scope="col">ATE ↓</th><th scope="col">AbsRel ↓</th>
+                                    <th scope="col">ATE ↓</th><th scope="col">AbsRel ↓</th>
+                                </tr>
                             </thead>
                             <tbody>
-                                <tr><th scope="row">ScanNet</th><td>0.0580</td><td>0.0698 <span>Rto3D (FT)</span></td></tr>
-                                <tr><th scope="row">KITTI</th><td>0.1798</td><td>0.1997 <span>Rto3D (FT)</span></td></tr>
-                                <tr><th scope="row">Sintel</th><td>0.3822</td><td>0.4079 <span>Rto3D (FT)</span></td></tr>
+                                <tr>
+                                    <th scope="row">Pi3 (D)</th>
+                                    <td>0.0316</td><td><strong>0.0181</strong></td>
+                                    <td>0.5060</td><td><strong>0.0645</strong></td>
+                                    <td><strong>0.0938</strong></td><td>0.2328</td>
+                                    <td>0.0141</td><td><strong>0.0476</strong></td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Pi3 (FT)</th>
+                                    <td>0.0372</td><td>0.0231</td>
+                                    <td>0.4569</td><td>0.1039</td>
+                                    <td>0.1292</td><td>0.2287</td>
+                                    <td>0.0178</td><td>0.0735</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">VGGT (D)</th>
+                                    <td>0.0398</td><td>0.0257</td>
+                                    <td>0.4172</td><td>0.1041</td>
+                                    <td>0.1785</td><td>0.2752</td>
+                                    <td><strong>0.0134</strong></td><td>0.0744</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">VGGT (FT)</th>
+                                    <td>0.0419</td><td>0.0226</td>
+                                    <td><u>0.4031</u></td><td>0.1113</td>
+                                    <td>0.1558</td><td>0.2617</td>
+                                    <td>0.0163</td><td>0.0697</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">CUT3R (D)</th>
+                                    <td>0.0949</td><td>0.0579</td>
+                                    <td>1.1770</td><td>0.1486</td>
+                                    <td>0.3159</td><td>0.6096</td>
+                                    <td>0.0471</td><td>0.1029</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">CUT3R (FT)</th>
+                                    <td>0.1352</td><td>0.0659</td>
+                                    <td>2.0783</td><td>0.2042</td>
+                                    <td>0.2384</td><td>0.4873</td>
+                                    <td>0.0601</td><td>0.1363</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">MapAnything (D)</th>
+                                    <td>0.0702</td><td>0.0445</td>
+                                    <td>1.5784</td><td>0.5041</td>
+                                    <td>0.1941</td><td>0.3476</td>
+                                    <td>0.0313</td><td>0.1016</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">MapAnything (FT)</th>
+                                    <td>0.0573</td><td>0.0418</td>
+                                    <td>0.9851</td><td>0.1687</td>
+                                    <td>0.1946</td><td>0.3112</td>
+                                    <td>0.0280</td><td>0.0838</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">GARD (D)</th>
+                                    <td>0.0410</td><td>0.0626</td>
+                                    <td>0.4162</td><td>0.1195</td>
+                                    <td>0.1750</td><td>0.2895</td>
+                                    <td>0.0147</td><td>0.0881</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">GARD (FT)</th>
+                                    <td>0.0419</td><td>0.0612</td>
+                                    <td>0.5823</td><td>0.2341</td>
+                                    <td>0.2543</td><td>0.3618</td>
+                                    <td>0.0186</td><td>0.0895</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Rto3D (D)</th>
+                                    <td>0.0350</td><td>0.0218</td>
+                                    <td>0.4847</td><td>0.0977</td>
+                                    <td>0.1430</td><td>0.2755</td>
+                                    <td>0.0149</td><td>0.0600</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Rto3D (FT)</th>
+                                    <td>0.0361</td><td>0.0229</td>
+                                    <td>0.5171</td><td>0.1059</td>
+                                    <td>0.1323</td><td>0.2539</td>
+                                    <td>0.0183</td><td>0.0749</td>
+                                </tr>
+                                <tr class="ours">
+                                    <th scope="row">Robust3R (SI)</th>
+                                    <td><u>0.0313</u></td><td><u>0.0183</u></td>
+                                    <td>0.4379</td><td>0.0696</td>
+                                    <td><u>0.0962</u></td><td><u>0.2141</u></td>
+                                    <td><u>0.0140</u></td><td><u>0.0486</u></td>
+                                </tr>
+                                <tr class="ours">
+                                    <th scope="row">Robust3R (SII)</th>
+                                    <td><strong>0.0308</strong></td><td>0.0189</td>
+                                    <td><strong>0.3471</strong></td><td><u>0.0678</u></td>
+                                    <td>0.1154</td><td><strong>0.1979</strong></td>
+                                    <td>0.0150</td><td>0.0492</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
-                </div>
-                <p class="table-note">ATE measures absolute trajectory error. AbsRel measures absolute relative depth error. FT denotes fine-tuning.</p>
+                </details>
+                <p class="table-note"><strong>Bold</strong> marks the best score in each column and <u>underlining</u> marks the second best. D denotes direct inference and FT denotes fine-tuning. SI and SII refer to Robust3R after Stage I and Stage II, respectively.</p>
                 <figure>
                     <a class="media-frame" href="assets/geometry.png" aria-label="View the full-resolution 3D comparisons">
                         <img src="assets/geometry.png" width="2140" height="1064" loading="lazy"
@@ -204,14 +435,17 @@
 
         <section class="container" id="citation">
             <h2 class="section-heading">Citation</h2>
-            <p class="section-lead">You can cite the project page while the paper citation is pending.</p>
+            <p class="section-lead">The year and arXiv ID are placeholders until the preprint is available.</p>
             <div class="citation-block">
                 <button type="button" id="copy-citation" aria-live="polite" hidden>Copy BibTeX</button>
-                <pre><code id="bibtex">@misc{robust3r,
+                <pre><code id="bibtex">@misc{guanRobust3R,
+  title = {{Robust3R}: Degradation-Robust Feed-Forward 3D Reconstruction},
   author = {Guan, Kai and Fang, Shuangkang and Wang, Pengfei and
             Zhu, Wentao and Zhang, Lei},
-  title = {{Robust3R}: Degradation-Robust Feed-Forward 3D Reconstruction},
-  howpublished = {\url{https://ka1guan.github.io/Robust3R/}}
+  year = {YYYY},
+  eprint = {YYMM.NNNNN},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV}
 }</code></pre>
             </div>
         </section>
