@@ -103,11 +103,21 @@ h1 span { color: var(--accent); }
     text-wrap: balance;
     margin: 10px 0 0;
 }
-.authors {
-    margin: 14px 0 0;
-    color: var(--muted);
-    font-size: 17px;
+.authors, .affiliations {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 22px;
 }
+.authors {
+    margin: 20px 0 0;
+    font-size: 18px;
+    font-weight: 500;
+}
+.authors span { white-space: nowrap; }
+.hero sup { color: var(--accent-dark); font-size: 0.72em; line-height: 0; }
+.affiliations { margin: 8px 0 0; font-size: 15px; color: var(--body); }
+.correspondence { margin: 5px 0 0; font-size: 13px; color: var(--muted); }
 main section {
     padding: 38px 0;
     scroll-margin-top: 74px;
@@ -497,7 +507,9 @@ footer a { margin-inline: 10px; }
     .container { width: calc(100% - 28px); }
     main section { padding: 28px 0; scroll-margin-top: 51px; }
     .subtitle { font-size: clamp(16px, 4.9vw, 20px); }
-    .authors { font-size: 15px; margin-top: 10px; }
+    .authors { font-size: 15px; margin-top: 15px; column-gap: 14px; }
+    .affiliations { font-size: 13px; row-gap: 1px; }
+    .correspondence { font-size: 12px; }
     .section-heading { font-size: 26px; }
     .section-lead, .teaser-tldr { font-size: 15px; }
     .teaser-tldr { margin: 18px auto; text-align: left; text-wrap: pretty; }

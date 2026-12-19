@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
           rel="stylesheet" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="styles.css?v=6">
+    <link rel="stylesheet" href="styles.css?v=7">
     <script src="cloud.js?v=3" defer></script>
     <script src="site.js?v=7" defer></script>
 </head>
@@ -36,7 +36,18 @@
                 <header class="hero">
                     <h1>Robust<span>3R</span></h1>
                     <p class="subtitle"><span>Degradation-Robust</span> <span>Feed-Forward</span> <span>3D Reconstruction</span></p>
-                    <p class="authors">Anonymous Authors</p>
+                    <p class="authors">
+                        <span>Kai Guan<sup>1,2</sup></span>
+                        <span>Shuangkang Fang<sup>2</sup></span>
+                        <span>Pengfei Wang<sup>1</sup></span>
+                        <span>Wentao Zhu<sup>2,*</sup></span>
+                        <span>Lei Zhang<sup>1,*</sup></span>
+                    </p>
+                    <p class="affiliations">
+                        <span><sup>1</sup> The Hong Kong Polytechnic University</span>
+                        <span><sup>2</sup> Eastern Institute of Technology, Ningbo</span>
+                    </p>
+                    <p class="correspondence"><sup>*</sup> Co-corresponding authors</p>
                 </header>
                 <p class="teaser-tldr"><strong>TL;DR.</strong> Robust3R reconstructs camera motion and dense 3D geometry while restoring degraded video in a single forward pass. It learns from paired clean and degraded videos without ground-truth poses or depth.</p>
                 <figure>
@@ -189,6 +200,8 @@
             <div class="citation-block">
                 <button type="button" id="copy-citation" aria-live="polite" hidden>Copy BibTeX</button>
                 <pre><code id="bibtex">@misc{robust3r,
+  author = {Guan, Kai and Fang, Shuangkang and Wang, Pengfei and
+            Zhu, Wentao and Zhang, Lei},
   title = {{Robust3R}: Degradation-Robust Feed-Forward 3D Reconstruction},
   howpublished = {\url{https://ka1guan.github.io/Robust3R/}}
 }</code></pre>
