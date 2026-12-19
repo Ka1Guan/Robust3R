@@ -17,11 +17,12 @@ Kai Guan<sup>1,2</sup> · Shuangkang Fang<sup>2</sup> · Pengfei Wang<sup>1</sup
 
 ## Overview
 
+Robust3R combines video restoration and 3D reconstruction to recover camera motion, dense scene geometry, and restored frames from a degraded video in a single forward pass.
+
 ![The three training stages and the single-pass inference path of Robust3R.](assets/method.png)
 
 ## TODO
 
-- [ ] Post the paper on arXiv and update the citation.
 - [ ] Release model weights and inference instructions.
 - [ ] Release evaluation code and results.
 - [ ] Release training code and data preparation instructions.
