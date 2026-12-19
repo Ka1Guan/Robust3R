@@ -1,18 +1,19 @@
 const presets = {
-    patio: { yaw: 0.32, pitch: 0.46, zoom: 1.38, x: 0, y: 0, pointSize: 3.05 },
     lounge: { yaw: -0.32, pitch: 0.35, zoom: 1.19, x: 0.02, y: 0.12, pointSize: 3.5 },
+    arcade: { yaw: -0.38, pitch: 0.26, zoom: 1.35, x: 0, y: 0, pointSize: 3.4 },
     dome: { yaw: -0.42, pitch: 0.34, zoom: 0.8, x: 0.32, y: 0.06, pointSize: 2.9 },
     desk: { yaw: -0.38, pitch: 0.34, zoom: 0.95, x: 0.45, y: 0.07, pointSize: 2.85 },
     junction: { yaw: -0.35, pitch: 0.52, zoom: 1.07, x: 0, y: 0.09, pointSize: 3.1 }
 };
 
 const viewer = document.querySelector('.viewer');
+const inputPair = viewer.querySelector('.input-pair');
 const panes = viewer.querySelector('.panes');
 const panels = Array.from(panes.children, pane => ({
     quality: pane.dataset.quality,
     canvas: pane.querySelector('canvas'),
     poster: pane.querySelector('img'),
-    input: pane.querySelector('.input-frame'),
+    input: inputPair.querySelector(`[data-quality="${pane.dataset.quality}"] .input-frame`),
     count: pane.querySelector('.scene-info span')
 }));
 const message = document.querySelector('#message');
@@ -29,12 +30,12 @@ function showInputs(number) {
     const rows = Math.ceil(frameCount / columns);
     const x = (number - 1) % columns;
     const y = Math.floor((number - 1) / columns);
-    panes.style.setProperty('--frame-x', x * 100 / (columns - 1) + '%');
-    panes.style.setProperty('--frame-y', y * 100 / Math.max(1, rows - 1) + '%');
+    inputPair.style.setProperty('--frame-x', x * 100 / (columns - 1) + '%');
+    inputPair.style.setProperty('--frame-y', y * 100 / Math.max(1, rows - 1) + '%');
 }
 
 function setInputZoom(enlarged) {
-    panes.classList.toggle('show-inputs', enlarged);
+    viewer.classList.toggle('show-inputs', enlarged);
     for (const { input, quality } of panels) {
         input.setAttribute('aria-pressed', String(enlarged));
         input.title = enlarged ? 'Return to point clouds' : 'Enlarge both inputs';
@@ -197,9 +198,11 @@ async function selectScene(button, autoplay = true) {
             return;
         }
         const rows = Math.ceil(frameCount / columns);
+        const ratios = sheets.map(sheet => (sheet.naturalWidth / columns) / (sheet.naturalHeight / rows));
+        inputPair.classList.toggle('wide', ratios.some(ratio => ratio > 2));
         panels.forEach(({ input }, i) => {
             const sheet = sheets[i];
-            input.style.setProperty('--ratio', (sheet.naturalWidth / columns) / (sheet.naturalHeight / rows));
+            input.style.setProperty('--ratio', ratios[i]);
             input.style.backgroundSize = columns * 100 + '% ' + rows * 100 + '%';
             input.style.backgroundImage = 'url("' + sheet.src + '")';
             input.hidden = false;
@@ -250,7 +253,6 @@ function separation() {
     return Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY));
 }
 panes.addEventListener('pointerdown', event => {
-    if (event.target.closest('button') || panes.classList.contains('show-inputs')) return;
     panes.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, event);
 });
@@ -264,13 +266,14 @@ panes.addEventListener('pointermove', event => {
     else rotate((event.clientX - previous.clientX) * 0.008, (event.clientY - previous.clientY) * 0.008);
 });
 panes.addEventListener('wheel', event => {
-    if (!frameCount || panes.classList.contains('show-inputs')) return;
+    if (!frameCount) return;
     event.preventDefault();
     zoom(Math.exp(-event.deltaY * (event.deltaMode ? 0.04 : 0.0015)));
 }, { passive: false });
-panes.addEventListener('keydown', event => {
+viewer.addEventListener('keydown', event => {
     if (event.key === 'Escape') setInputZoom(false);
-    if (panes.classList.contains('show-inputs')) return;
+});
+panes.addEventListener('keydown', event => {
     if (!frameCount) return;
     switch (event.key) {
         case 'ArrowLeft': rotate(-0.1, 0); break;
@@ -298,7 +301,7 @@ function startViewer() {
 }
 
 for (const panel of panels) {
-    panel.input.addEventListener('click', () => setInputZoom(!panes.classList.contains('show-inputs')));
+    panel.input.addEventListener('click', () => setInputZoom(!viewer.classList.contains('show-inputs')));
     panel.canvas.addEventListener('webglcontextlost', event => {
         event.preventDefault();
         panel.renderer = null;
