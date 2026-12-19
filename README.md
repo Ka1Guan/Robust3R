@@ -13,7 +13,7 @@ Kai Guan<sup>1,2</sup> · Shuangkang Fang<sup>2</sup> · Pengfei Wang<sup>1</sup
 
 </div>
 
-**TL;DR.** Robust3R reduces camera drift and reconstructs coherent 3D surfaces even under unknown combinations of blur, noise, and compression artifacts. On clean videos, the same model achieves accuracy comparable to pretrained Pi3.
+**TL;DR.** Robust3R reduces camera drift and reconstructs coherent 3D surfaces under real-world degradations while maintaining comparable accuracy on clean videos.
 
 Robust3R jointly recovers camera motion, dense scene geometry, and restored video from degraded input frames in a single forward pass. It couples a Pi3-based geometry backbone with video-restoration features, and learns from paired clean and degraded videos without ground-truth camera poses or depth.
 
