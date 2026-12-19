@@ -1,25 +1,34 @@
-<div align="center">
+<h1 align="center">Robust3R: Degradation-Robust<br>Feed-Forward 3D Reconstruction</h1>
 
-# Robust3R
+<p align="center">
+  <strong>Kai Guan</strong><sup>1,2</sup>,
+  <strong>Shuangkang Fang</strong><sup>2</sup>,
+  <strong>Pengfei Wang</strong><sup>1</sup>,
+  <strong>Wentao Zhu</strong><sup>2,*</sup>,
+  <strong>Lei Zhang</strong><sup>1,*</sup>
+  <br>
+  <sup>1</sup> The Hong Kong Polytechnic University &nbsp;·&nbsp;
+  <sup>2</sup> Eastern Institute of Technology, Ningbo
+  <br>
+  <sub>* Corresponding authors</sub>
+</p>
 
-**Degradation-Robust Feed-Forward 3D Reconstruction**
+<p align="center">
+  <a href="https://ka1guan.github.io/Robust3R/"><img src="https://img.shields.io/badge/Project_Page-941933?style=flat&amp;logo=googlechrome&amp;logoColor=white" alt="Project Website"></a>
+  <a href="https://ka1guan.github.io/Robust3R/#demo"><img src="https://img.shields.io/badge/Interactive_Demo-0f766e?style=flat&amp;logo=threedotjs&amp;logoColor=white" alt="Interactive Demo"></a>
+  <a href="https://ka1guan.github.io/Robust3R/#results"><img src="https://img.shields.io/badge/Results-334155?style=flat&amp;logo=chartdotjs&amp;logoColor=white" alt="Results"></a>
+  <a href="#citation"><img src="https://img.shields.io/badge/Citation-855812?style=flat&amp;logo=latex&amp;logoColor=white" alt="Citation"></a>
+</p>
 
-Kai Guan<sup>1,2</sup> · Shuangkang Fang<sup>2</sup> · Pengfei Wang<sup>1</sup> · Wentao Zhu<sup>2,&#42;</sup> · Lei Zhang<sup>1,&#42;</sup>
-
-<sup>1</sup> The Hong Kong Polytechnic University &nbsp;&nbsp; <sup>2</sup> Eastern Institute of Technology, Ningbo<br>
-<sup>&#42;</sup> Corresponding authors
-
-[Project Website](https://ka1guan.github.io/Robust3R/) · [Interactive Demo](https://ka1guan.github.io/Robust3R/#demo) · [Results](https://ka1guan.github.io/Robust3R/#results) · [Citation](#citation)
-
-</div>
-
-**TL;DR.** Robust3R reduces camera drift and reconstructs coherent 3D surfaces under real-world degradations while maintaining comparable accuracy on clean videos.
+> **TL;DR.** Robust3R reduces camera drift and reconstructs coherent 3D surfaces under real-world degradations while maintaining comparable accuracy on clean videos.
 
 ## Overview
 
 Robust3R combines video restoration and 3D reconstruction to recover camera motion, dense scene geometry, and restored frames from a degraded video in a single forward pass.
 
-![The three training stages and the single-pass inference path of Robust3R.](assets/method.png)
+<p align="center">
+  <img src="assets/method.png" width="100%" alt="The three training stages and the single-pass inference path of Robust3R.">
+</p>
 
 ## TODO
 
