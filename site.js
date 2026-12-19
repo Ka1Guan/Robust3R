@@ -285,7 +285,6 @@ panes.addEventListener('keydown', event => {
     event.preventDefault();
 });
 function startViewer() {
-    clearTimeout(startupTimer);
     try {
         for (const panel of panels) {
             if (!panel.renderer) panel.renderer = pointRenderer(panel.canvas);
@@ -307,4 +306,29 @@ for (const panel of panels) {
     });
     panel.canvas.addEventListener('webglcontextrestored', startViewer);
 }
-startViewer();
+
+clearTimeout(startupTimer);
+if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        observer.disconnect();
+        startViewer();
+    }, { rootMargin: '600px 0px' });
+    observer.observe(viewer);
+} else {
+    startViewer();
+}
+
+const copyCitation = document.querySelector('#copy-citation');
+copyCitation.hidden = false;
+copyCitation.addEventListener('click', async () => {
+    const bibtex = document.querySelector('#bibtex');
+    try {
+        await navigator.clipboard.writeText(bibtex.textContent);
+        copyCitation.textContent = 'Copied';
+    } catch {
+        window.getSelection().selectAllChildren(bibtex);
+        copyCitation.textContent = 'Selected — copy manually';
+    }
+    setTimeout(() => { copyCitation.textContent = 'Copy BibTeX'; }, 2500);
+});

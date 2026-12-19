@@ -11,89 +11,34 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
           rel="stylesheet" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="styles.css?v=5">
+    <link rel="stylesheet" href="styles.css?v=6">
     <script src="cloud.js?v=3" defer></script>
-    <script src="site.js?v=6" defer></script>
+    <script src="site.js?v=7" defer></script>
 </head>
-<body>
+<body id="top">
     <nav class="site-nav" aria-label="Project sections">
         <div class="container nav-inner">
             <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>Robust3R</a>
             <div class="nav-links">
-                <a href="#demo">Demo</a>
                 <a href="#overview">Overview</a>
                 <a href="#method">Method</a>
                 <a href="#results">Results</a>
+                <a href="#demo">Demo</a>
+                <a href="#citation">Citation</a>
                 <a href="https://github.com/Ka1Guan/Robust3R">GitHub ↗</a>
             </div>
         </div>
     </nav>
 
-    <header class="hero container" id="top">
-        <h1>Robust<span>3R</span></h1>
-        <p><span>Degradation-Robust</span> <span>Feed-Forward</span> <span>3D Reconstruction</span></p>
-    </header>
     <main>
-        <section class="container explorer" id="demo" aria-label="Interactive 3D reconstruction">
-            <div class="viewer">
-                <div class="stage">
-                    <div class="panes" tabindex="0" role="group" aria-label="Linked point clouds. Use arrow keys to rotate, plus or minus to zoom, and Home to reset.">
-                        <div class="pane" data-quality="lq">
-                            <canvas aria-label="Reconstruction from low-quality input"></canvas>
-                            <img src="assets/scenes/patio-lq.webp" alt="">
-                            <button class="input-frame" type="button" hidden aria-label="Enlarge both inputs from the LQ preview" aria-pressed="false"></button>
-                            <div class="scene-info"><strong>LQ input</strong><span></span></div>
-                        </div>
-                        <div class="pane" data-quality="hq">
-                            <canvas aria-label="Reconstruction from high-quality input"></canvas>
-                            <img src="assets/scenes/patio-hq.webp" alt="">
-                            <button class="input-frame" type="button" hidden aria-label="Enlarge both inputs from the HQ preview" aria-pressed="false"></button>
-                            <div class="scene-info"><strong>HQ input</strong><span></span></div>
-                        </div>
-                    </div>
-                    <div class="tools">
-                        <button id="reset" type="button" title="Reset view" aria-label="Reset view">↺</button>
-                        <button id="expand" type="button" title="Full screen" aria-label="Full screen"></button>
-                    </div>
-                    <p id="message" role="status">Enable JavaScript to explore this point cloud.</p>
-                    <script>
-                        const viewerStatus = document.getElementById('message');
-                        viewerStatus.textContent = 'Starting 3D viewer…';
-                        const startupTimer = setTimeout(() => {
-                            viewerStatus.textContent = 'The 3D viewer could not start. Reload the page to retry.';
-                        }, 15000);
-                    </script>
-                </div>
-                <div class="timeline">
-                    <button type="button" id="play" aria-label="Play reconstruction" disabled></button>
-                    <input id="frame" type="range" min="1" max="9" value="9" aria-label="Reconstructed frames" disabled>
-                    <output for="frame" id="progress"></output>
-                </div>
-            </div>
-            <div class="scenes" role="group" aria-label="Choose a scene">
-                <button type="button" data-scene="patio" aria-pressed="true" title="ETH3D courtyard · DSC_0286–0294">
-                    <img src="assets/scenes/patio-lq.webp" alt=""><span>Courtyard<small>ETH3D</small></span>
-                </button>
-                <button type="button" data-scene="lounge" aria-pressed="false" title="ScanNet scene0782_00">
-                    <img src="assets/scenes/lounge-lq.webp" alt=""><span>Lounge<small>ScanNet</small></span>
-                </button>
-                <button type="button" data-scene="dome" aria-pressed="false" title="MVSR4× 003">
-                    <img src="assets/scenes/dome-lq.webp" alt=""><span>Dome<small>MVSR4×</small></span>
-                </button>
-                <button type="button" data-scene="desk" aria-pressed="false" title="TUM-dynamics freiburg3_sitting_halfsphere">
-                    <img src="assets/scenes/desk-lq.webp" alt=""><span>Desk<small>TUM<span class="split-name">-dynamics</span></small></span>
-                </button>
-                <button type="button" data-scene="junction" aria-pressed="false" title="KITTI 00 · frames 2240–2256">
-                    <img src="assets/scenes/junction-lq.webp" alt=""><span>Junction<small>KITTI</small></span>
-                </button>
-            </div>
-            <p class="hint">Click either input to enlarge both frames. Drag the point clouds to rotate, scroll or pinch to zoom, and use the slider to scrub.<br>
-                Robust3R reconstructs each sequence independently. Courtyard is an additional example from ETH3D. Dome, Desk and Junction show foreground crops.</p>
-        </section>
-        <section class="teaser-section" id="overview">
+        <section class="teaser-section" id="overview" aria-label="Overview">
             <div class="container">
-                <h2 class="section-heading">Overview</h2>
-                <p class="teaser-tldr">Robust3R recovers camera motion, dense geometry, and restored video in one forward pass. The viewer uses the estimated camera poses to assemble the point maps frame by frame. Each point takes its color from the corresponding restored frame.</p>
+                <header class="hero">
+                    <h1>Robust<span>3R</span></h1>
+                    <p class="subtitle"><span>Degradation-Robust</span> <span>Feed-Forward</span> <span>3D Reconstruction</span></p>
+                    <p class="authors">Anonymous Authors</p>
+                </header>
+                <p class="teaser-tldr"><strong>TL;DR.</strong> Robust3R reconstructs camera motion and dense 3D geometry while restoring degraded video in a single forward pass. It learns from paired clean and degraded videos without ground-truth poses or depth.</p>
                 <figure>
                     <a class="media-frame" href="assets/teaser.png" aria-label="View the full-resolution overview">
                         <img src="assets/teaser.png" width="2600" height="1272" fetchpriority="high"
@@ -175,8 +120,83 @@
             </div>
         </section>
 
+        <section class="band" id="demo">
+            <div class="container">
+                <h2 class="section-heading">Demo</h2>
+                <p class="section-lead">Compare independent reconstructions from low-quality (LQ) and high-quality (HQ) inputs. Each point takes its color from the corresponding restored frame.</p>
+                <div class="explorer">
+                    <div class="viewer">
+                        <div class="stage">
+                            <div class="panes" tabindex="0" role="group" aria-label="Linked point clouds. Use arrow keys to rotate, plus or minus to zoom, and Home to reset.">
+                                <div class="pane" data-quality="lq">
+                                    <canvas aria-label="Reconstruction from low-quality input"></canvas>
+                                    <img src="assets/scenes/patio-lq.webp" alt="">
+                                    <button class="input-frame" type="button" hidden aria-label="Enlarge both inputs from the LQ preview" aria-pressed="false"></button>
+                                    <div class="scene-info"><strong>LQ input</strong><span></span></div>
+                                </div>
+                                <div class="pane" data-quality="hq">
+                                    <canvas aria-label="Reconstruction from high-quality input"></canvas>
+                                    <img src="assets/scenes/patio-hq.webp" alt="">
+                                    <button class="input-frame" type="button" hidden aria-label="Enlarge both inputs from the HQ preview" aria-pressed="false"></button>
+                                    <div class="scene-info"><strong>HQ input</strong><span></span></div>
+                                </div>
+                            </div>
+                            <div class="tools">
+                                <button id="reset" type="button" title="Reset view" aria-label="Reset view">↺</button>
+                                <button id="expand" type="button" title="Full screen" aria-label="Full screen"></button>
+                            </div>
+                            <p id="message" role="status">Enable JavaScript to explore this point cloud.</p>
+                            <script>
+                                const viewerStatus = document.getElementById('message');
+                                viewerStatus.textContent = 'Starting 3D viewer…';
+                                const startupTimer = setTimeout(() => {
+                                    viewerStatus.textContent = 'The 3D viewer could not start. Reload the page to retry.';
+                                }, 15000);
+                            </script>
+                        </div>
+                        <div class="timeline">
+                            <button type="button" id="play" aria-label="Play reconstruction" disabled></button>
+                            <input id="frame" type="range" min="1" max="9" value="9" aria-label="Reconstructed frames" disabled>
+                            <output for="frame" id="progress"></output>
+                        </div>
+                    </div>
+                    <div class="scenes" role="group" aria-label="Choose a scene">
+                        <button type="button" data-scene="patio" aria-pressed="true" title="ETH3D courtyard · DSC_0286–0294">
+                            <img src="assets/scenes/patio-lq.webp" alt=""><span>Courtyard<small>ETH3D</small></span>
+                        </button>
+                        <button type="button" data-scene="lounge" aria-pressed="false" title="ScanNet scene0782_00">
+                            <img src="assets/scenes/lounge-lq.webp" alt=""><span>Lounge<small>ScanNet</small></span>
+                        </button>
+                        <button type="button" data-scene="dome" aria-pressed="false" title="MVSR4× 003">
+                            <img src="assets/scenes/dome-lq.webp" alt=""><span>Dome<small>MVSR4×</small></span>
+                        </button>
+                        <button type="button" data-scene="desk" aria-pressed="false" title="TUM-dynamics freiburg3_sitting_halfsphere">
+                            <img src="assets/scenes/desk-lq.webp" alt=""><span>Desk<small>TUM<span class="split-name">-dynamics</span></small></span>
+                        </button>
+                        <button type="button" data-scene="junction" aria-pressed="false" title="KITTI 00 · frames 2240–2256">
+                            <img src="assets/scenes/junction-lq.webp" alt=""><span>Junction<small>KITTI</small></span>
+                        </button>
+                    </div>
+                    <p class="hint">Click either input to enlarge both frames. Drag the point clouds to rotate, scroll or pinch to zoom, and use the slider to scrub.<br>
+                        Courtyard is an additional example from ETH3D. Dome, Desk and Junction show foreground crops.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="container" id="citation">
+            <h2 class="section-heading">Citation</h2>
+            <p class="section-lead">You can cite the project page while the paper citation is pending.</p>
+            <div class="citation-block">
+                <button type="button" id="copy-citation" aria-live="polite" hidden>Copy BibTeX</button>
+                <pre><code id="bibtex">@misc{robust3r,
+  title = {{Robust3R}: Degradation-Robust Feed-Forward 3D Reconstruction},
+  howpublished = {\url{https://ka1guan.github.io/Robust3R/}}
+}</code></pre>
+            </div>
+        </section>
     </main>
     <footer>
+        <a href="https://github.com/Ka1Guan/Robust3R">GitHub ↗</a>
         <a href="https://github.com/Ka1Guan/Robust3R#todo">Release roadmap</a>
         <a href="#top">Back to top ↑</a>
     </footer>
