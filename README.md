@@ -4,6 +4,11 @@
 
 **Degradation-Robust Feed-Forward 3D Reconstruction**
 
+Kai Guan<sup>1,2</sup> · Shuangkang Fang<sup>2</sup> · Pengfei Wang<sup>1</sup> · Wentao Zhu<sup>2,&#42;</sup> · Lei Zhang<sup>1,&#42;</sup>
+
+<sup>1</sup> The Hong Kong Polytechnic University &nbsp;&nbsp; <sup>2</sup> Eastern Institute of Technology, Ningbo<br>
+<sup>&#42;</sup> Co-corresponding authors
+
 [Project Website](https://ka1guan.github.io/Robust3R/)
 
 </div>
