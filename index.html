@@ -9,16 +9,16 @@
     <meta property="og:image" content="https://ka1guan.github.io/Robust3R/assets/teaser.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Playfair+Display:wght@700&amp;display=swap"
           rel="stylesheet" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="styles.css?v=9">
+    <link rel="stylesheet" href="styles.css?v=10">
     <script src="cloud.js?v=3" defer></script>
     <script src="site.js?v=8" defer></script>
 </head>
 <body id="top">
     <nav class="site-nav" aria-label="Project sections">
         <div class="container nav-inner">
-            <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>Robust3R</a>
+            <a class="brand" href="#top">Robust<span>3R</span></a>
             <div class="nav-links">
                 <a href="#overview">Overview</a>
                 <a href="#method">Method</a>
@@ -32,10 +32,27 @@
 
     <main>
         <section class="teaser-section" id="overview" aria-label="Overview">
+            <header class="hero">
+                <div class="container hero-inner">
+                    <div class="hero-copy">
+                        <h1>Robust<span>3R</span></h1>
+                        <p class="subtitle"><span>Degradation-Robust</span> <span>Feed-Forward</span> <span>3D Reconstruction</span></p>
+                        <p class="teaser-tldr"><strong>TL;DR.</strong> Robust3R reduces camera drift and reconstructs coherent 3D surfaces under real-world degradations while maintaining comparable accuracy on clean videos.</p>
+                        <div class="hero-links">
+                            <a href="#demo" class="primary"><span aria-hidden="true">▶</span><span><span class="wide-label">Interactive </span>Demo</span></a>
+                            <a href="https://github.com/Ka1Guan/Robust3R">GitHub ↗</a>
+                            <a href="#citation">BibTeX</a>
+                        </div>
+                    </div>
+                    <figure class="hero-scene">
+                        <img src="assets/lounge.webp" width="1440" height="900" fetchpriority="high"
+                             alt="Point cloud reconstructed from a degraded ScanNet video of a lounge.">
+                        <figcaption>ScanNet · Lounge &nbsp; / &nbsp; LQ reconstruction</figcaption>
+                    </figure>
+                </div>
+            </header>
             <div class="container">
-                <header class="hero">
-                    <h1>Robust<span>3R</span></h1>
-                    <p class="subtitle"><span>Degradation-Robust</span> <span>Feed-Forward</span> <span>3D Reconstruction</span></p>
+                <div class="byline">
                     <p class="authors">
                         <span>Kai Guan<sup>1,2</sup></span>
                         <span>Shuangkang Fang<sup>2</sup></span>
@@ -48,8 +65,7 @@
                         <span><sup>2</sup> Eastern Institute of Technology, Ningbo</span>
                     </p>
                     <p class="correspondence"><sup>*</sup> Corresponding authors</p>
-                </header>
-                <p class="teaser-tldr"><strong>TL;DR.</strong> Robust3R reduces camera drift and reconstructs coherent 3D surfaces under real-world degradations while maintaining comparable accuracy on clean videos.</p>
+                </div>
                 <figure>
                     <a class="media-frame" href="assets/teaser.png" aria-label="View the full-resolution overview">
                         <img src="assets/teaser.png" width="2600" height="1272" fetchpriority="high"
@@ -434,10 +450,12 @@
         </section>
 
         <section class="container" id="citation">
-            <h2 class="section-heading">Citation</h2>
+            <div class="citation-heading">
+                <h2 class="section-heading">Citation</h2>
+                <button type="button" id="copy-citation" aria-live="polite" hidden>Copy BibTeX</button>
+            </div>
             <p class="section-lead">The year and arXiv ID are placeholders until the preprint is available.</p>
             <div class="citation-block">
-                <button type="button" id="copy-citation" aria-live="polite" hidden>Copy BibTeX</button>
                 <pre><code id="bibtex">@misc{guanRobust3R,
   title = {{Robust3R}: Degradation-Robust Feed-Forward 3D Reconstruction},
   author = {Guan, Kai and Fang, Shuangkang and Wang, Pengfei and
